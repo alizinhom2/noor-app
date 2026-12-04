@@ -1,0 +1,49 @@
+name: Build Noor
+
+on:
+  workflow_dispatch:
+    inputs:
+      appId:
+        description: 'applicationId (leave empty for com.my.noor)'
+        required: false
+        default: 'com.my.noor'
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Set app id
+        run: |
+          APPID="${{ github.event.inputs.appId }}"
+          if [ -z "$APPID" ]; then APPID="com.my.noor"; fi
+          echo "NOOR_APPID=$APPID" >> "$GITHUB_ENV"
+
+      - name: Decode upload keystore
+        if: ${{ secrets.NOOR_KS_B64 != '' }}
+        run: echo "${{ secrets.NOOR_KS_B64 }}" | base64 -d > upload.jks
+
+      - name: Build
+        env:
+          NOOR_KS_B64: ${{ secrets.NOOR_KS_B64 }}
+          NOOR_KS_PASS: ${{ secrets.NOOR_KS_PASS }}
+          NOOR_KEY_ALIAS: ${{ secrets.NOOR_KEY_ALIAS }}
+          NOOR_KEY_PASS: ${{ secrets.NOOR_KEY_PASS }}
+        run: ./gradlew --no-daemon assembleDebug bundleRelease -PnoorAppId="$NOOR_APPID"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noor-build-${{ github.event.inputs.appId || 'com.my.noor' }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab

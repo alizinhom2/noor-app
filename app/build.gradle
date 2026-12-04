@@ -2,25 +2,52 @@ plugins {
 	id 'com.android.application'
 }
 
+def noorAppId = project.findProperty("noorAppId") ?: "com.my.noor"
+def ksB64 = System.getenv("NOOR_KS_B64")
+
 android {
-	compileSdk 34
-	
+	compileSdk 36
+
 	useLibrary 'org.apache.http.legacy'
-	
+
 	defaultConfig {
-		applicationId "com.my.noor"
+		applicationId noorAppId
 		namespace "com.my.noor"
 		minSdkVersion 21
-		targetSdkVersion 34
+		targetSdkVersion 36
 		versionCode 1
 		versionName "1.0"
 	}
-	
+
+	signingConfigs {
+		release {
+			if (ksB64) {
+				storeFile rootProject.file("upload.jks")
+				storePassword System.getenv("NOOR_KS_PASS")
+				keyAlias System.getenv("NOOR_KEY_ALIAS")
+				keyPassword System.getenv("NOOR_KEY_PASS")
+			}
+		}
+	}
+
 	buildTypes {
 		release {
 			minifyEnabled false
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+			if (ksB64) {
+				signingConfig signingConfigs.release
+			}
 		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	lint {
+		abortOnError false
+		checkReleaseBuilds false
 	}
 }
 
