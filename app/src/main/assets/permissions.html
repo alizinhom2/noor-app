@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الأذونات</title><link rel="stylesheet" href="css/theme.css">
+<style>.ok{color:#1e8e5a;font-weight:700}.pn{font-weight:700;font-size:15px}.btn:disabled{opacity:.4}.mini{border:1px solid var(--primary);color:var(--primary);background:transparent;border-radius:10px;padding:6px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}</style></head><body>
+<div class="topbar"><h1>أذونات مهمة</h1></div>
+<div class="wrap">
+<div class="card"><h2>حتى يعمل التطبيق جيدًا</h2>
+<p style="color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 8px">حتى يصلك الأذان في وقته حتى والتطبيق مغلق، يحتاج «نور» هذه الأذونات. الأذونات المطلوبة ضرورية، والمقترحة تجعل التنبيه أدق وأسرع.</p></div>
+<div class="card"><h2>مطلوب</h2><div id="req"></div></div>
+<div class="card"><h2>مقترح</h2><div id="rec"></div>
+<p id="vdSt" style="color:var(--primary);font-size:13px;margin:10px 0 0"></p><p style="color:var(--muted);font-size:12px;line-height:1.9;margin:10px 0 0">يمكنك تفعيلها الآن أو لاحقًا من صفحة الإعدادات. بعض الهواتف تضيف قيودًا خاصة على التنبيهات في الخلفية؛ عندها سينبهك التطبيق من صفحة الإعدادات.</p></div>
+<p style="text-align:center"><button class="btn" id="go" disabled>ابدأ الاستخدام</button></p>
+</div>
+<script src="js/common.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var REQ=[['notif','الإشعارات','لتظهر لك تنبيهات الصلاة والأذكار'],['exact','المنبهات الدقيقة','ليقرع الأذان في وقته بالضبط']];
+var REC=[['battery','استثناء توفير البطارية','لئلا يؤجل النظام مواعيد الأذان'],['overlay','العرض فوق التطبيقات','لتظهر شاشة الأذان فوق أي تطبيق'],['fullscreen','نوافذ ملء الشاشة','لإيقاظ الشاشة عند الأذان والجهاز مقفل'],['mic','الميكروفون','للبحث الصوتي والمساعد الصوتي'],['loc','الموقع','لحساب المواقيت والقبلة تلقائيًا من موقعك'],['voice','البحث الصوتي بلا إنترنت','يحتاج خدمة التعرف الصوتي من Google مع تنزيل حزمة اللغة العربية من صفحة إعدادات الصوت']];
+var st={};
+function status(){try{return JSON.parse(Native.permStatus())}catch(e){return {}}}
+function render(){
+ if(!window.Native||!Native.permStatus){$('req').innerHTML='<p style="color:var(--muted);font-size:14px">هذه الصفحة تعمل داخل التطبيق.</p>';$('rec').innerHTML='';return}
+ st=status();
+ var vst={};try{vst=JSON.parse(Native.voiceStatus())}catch(e){}
+ function rows(list){return list.map(function(x){var k=x[0],v;if(k==='voice'){v=vst.onDevice===true;var btn=v?'':'<button class="mini" data-k="voice">تنزيل الحزمة</button>';return '<div class="row"><div><div class="pn">'+x[1]+(v?' <span class="ok">✓</span>':'')+'</div><div class="d">'+x[2]+'</div></div>'+btn+'</div>'}
+  v=st[k]!==false;return '<div class="row"><div><div class="pn">'+x[1]+(v?' <span class="ok">✓</span>':'')+'</div><div class="d">'+x[2]+'</div></div>'+(v?'':'<button class="mini" data-k="'+k+'">سماح</button>')+'</div>'}).join('')}
+ $('req').innerHTML=rows(REQ);$('rec').innerHTML=rows(REC);
+ Array.prototype.forEach.call(document.querySelectorAll('.mini'),function(b){b.onclick=function(){var k=this.getAttribute('data-k');if(k==='voice'){if(Native.downloadVoicePack){if(Settings.get('dlWifi')===true&&Native.isMetered&&Native.isMetered()){onVoiceDlStatus('needwifi',0)}else Native.downloadVoicePack()}else Native.openVoiceSettings()}else Native.openPermission(k);setTimeout(render,1500)}});
+ var okReq=(st.notif!==false)&&(st.exact!==false);
+ $('go').disabled=!okReq;
+}
+$('go').onclick=function(){try{localStorage.setItem('noor.permsDone','1')}catch(e){}location.replace('home.html')};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render()});
+window.onVoiceDlStatus=function(st,v){var m={progress:'جاري تنزيل حزمة العربية: '+v+'٪',scheduled:'النظام أجّل التنزيل (ينتظر Wi-Fi أو الشاحن)، سيكتمل تلقائيًا',done:'اكتمل تنزيل حزمة العربية ✓',sent:'أُرسل طلب التنزيل، افتح صفحة البحث لمتابعة الحالة',error:'تعذر التنزيل (كود '+v+')',unavailable:'التنزيل المباشر غير متاح، سيُفتح الإعداد',exception:'تعذر التنزيل المباشر',needwifi:'إعداد «التحميل على Wi-Fi فقط» مفعّل، اتصل بـ Wi-Fi أو أوقفه من الإعدادات'};$('vdSt').textContent=m[st]||'';if(st==='done')setTimeout(render,1200)};
+render();
+</script></body></html>

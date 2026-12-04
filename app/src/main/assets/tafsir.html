@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التفسير</title><link rel="stylesheet" href="css/theme.css">
+<style>.ay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}.ay .q{font-family:'AmiriQuran',serif;font-size:24px;line-height:2.2;color:var(--ink)}.ay .t{font-size:16px;line-height:1.9;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);white-space:pre-wrap;color:var(--ink)}.ay .n{color:var(--gold);font-size:12px}select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px}</style></head><body>
+<div class="topbar"><h1>التفسير</h1></div><div class="wrap">
+<select id="ed"></select><select id="su"></select>
+<div class="card" style="font-size:13px;color:var(--muted)">التفسير الميسّر مدمج ويعمل بدون إنترنت، وباقي التفاسير تحتاج اتصالًا أول مرة ثم تُحفظ على الجهاز. تفسير الشعراوي: لا يوجد مصدر مرخّص لتضمينه، <a href="#" id="sh" style="color:var(--gold)">افتح الموقع الرسمي للشعراوي</a>.</div>
+<div id="st" class="soon" style="padding:10px;display:none"></div><div id="out"></div></div>
+<script src="data/quran.js"></script><script src="data/tafsir.js"></script><script src="js/common.js"></script><script src="js/store.js"></script><script src="js/audio.js"></script><script src="js/net.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var EDS=[['ar-tafsir-muyassar','التفسير الميسر'],['ar-tafseer-al-saddi','تفسير السعدي'],['ar-tafsir-ibn-kathir','تفسير ابن كثير'],['ar-tafsir-al-jalalayn','تفسير الجلالين'],['ar-tafsir-al-tabari','تفسير الطبري'],['ar-tafsir-al-baghawi','تفسير البغوي'],['ar-tafseer-al-qurtubi','تفسير القرطبي'],['ar-tafsir-al-wasit','التفسير الوسيط']];
+var TX={};QURAN_PAGES.forEach(function(p){p.forEach(function(a){TX[a[0]+':'+a[1]]=a[2]})});
+$('ed').innerHTML=EDS.map(function(e,i){return '<option value="'+e[0]+'">'+e[1]+'</option>'}).join('');
+$('su').innerHTML=SURAHS.map(function(s,i){return '<option value="'+(i+1)+'">'+ar(i+1)+'. سورة '+s[0]+'</option>'}).join('');
+$('ed').value=(Settings.get('tafsirEd')||'ar-tafsir-muyassar');$('su').value=qs('s')||Settings.get('tafsirSu')||1;
+$('sh').onclick=function(e){e.preventDefault();if(window.Native)Native.openUrl('https://www.elsharawy.com/');else window.open('https://www.elsharawy.com/')};
+function load(){var e=$('ed').value,s=+$('su').value;Settings.set('tafsirEd',e);Settings.set('tafsirSu',s);
+ var st=$('st');
+ if(e==='ar-tafsir-muyassar'&&window.TAFSIR_MUYASSAR){var d=[];for(var i=1;TX[s+':'+i];i++){if(TAFSIR_MUYASSAR[s+':'+i])d.push({ayah:i,text:TAFSIR_MUYASSAR[s+':'+i]})}draw(e,s,d);return}
+ st.style.display='block';st.textContent='جاري التحميل...';$('out').innerHTML='';
+ Net.getJSON('https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/'+e+'/'+s+'.json','tafsir/'+e+'/'+s+'.json',function(p){st.textContent='جاري التحميل '+ar(p)+'٪'}).then(function(d){draw(e,s,d)}).catch(function(){st.textContent='تعذر التحميل، تحقق من الاتصال'})}
+function draw(e,s,d){var st=$('st');st.style.display='none';
+  $('out').innerHTML=d.map(function(a){return '<div class="ay" data-say-root><div class="n">آية '+ar(a.ayah)+' <button class="btn ghost" data-ayah="'+s+':'+a.ayah+'" style="padding:2px 12px;font-size:12px">استمع</button></div><div class="q">'+(TX[s+':'+a.ayah]||'')+'</div><div class="t spk-text">'+a.text.replace(/</g,'&lt;')+'</div></div>'}).join('');var wa=qs('a');if(wa){setTimeout(function(){var t=$('out').querySelector('[data-ayah="'+s+':'+wa+'"]');if(t){var ay=t.closest('.ay');ay.style.borderColor='var(--gold)';ay.style.boxShadow='0 0 0 2px var(--gold)';ay.scrollIntoView({block:'center'})}},250)}}
+$('ed').onchange=$('su').onchange=load;load();mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>المصحف</title>
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<div class="topbar"><h1>المصحف الشريف</h1><a class="iconbtn" id="resume" href="mushaf.html?p=1" title="متابعة القراءة" data-ic="bookmark"></a></div>
+<div class="wrap">
+ <div class="tabs"><button id="t1" class="on">السور</button><button id="t2">الأجزاء</button><button id="t3">انتقال لصفحة</button></div>
+ <input class="search" type="text" id="q" placeholder="ابحث باسم السورة...">
+ <div class="card" id="list" style="padding:6px 10px"></div>
+</div>
+<script src="data/quran.js"></script><script src="js/common.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},mode=1;
+function norm(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+function surahs(){var f=norm($('q').value.trim()),h='';SURAHS.forEach(function(s,i){if(f&&norm(s[0]).indexOf(f)<0)return;h+='<a class="srow" href="mushaf.html?p='+s[3]+'"><span class="no">'+ar(i+1)+'</span><span class="nm">'+s[0]+'</span><span class="mt">'+s[2]+' · '+ar(s[1])+' آية<br>صفحة '+ar(s[3])+'</span></a>'});$('list').innerHTML=h||'<div class="soon">لا نتائج</div>'}
+function juzs(){var seen={},h='';QURAN_PAGES.forEach(function(pg,i){pg.forEach(function(a){if(!seen[a[3]]){seen[a[3]]=i+1}})});for(var j=1;j<=30;j++){h+='<a class="srow" href="mushaf.html?p='+seen[j]+'"><span class="no">'+ar(j)+'</span><span class="nm">الجزء '+ar(j)+'</span><span class="mt">صفحة '+ar(seen[j])+'</span></a>'}$('list').innerHTML=h}
+function goto_(){$('list').innerHTML='<div style="padding:14px"><label class="f">رقم الصفحة (١ - ٦٠٤)</label><input type="number" id="pn" min="1" max="604" value="1"><p><button class="btn" onclick="location.href=\'mushaf.html?p=\'+Math.max(1,Math.min(604,parseInt(document.getElementById(\'pn\').value)||1))">اذهب</button></p></div>'}
+function tab(n){mode=n;[1,2,3].forEach(function(i){$('t'+i).className=i===n?'on':''});$('q').style.display=n===1?'block':'none';n===1?surahs():n===2?juzs():goto_()}
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};$('t3').onclick=function(){tab(3)};$('q').oninput=surahs;
+var last=localStorage.getItem('islamic.lastPage'),L=null;try{L=JSON.parse(localStorage.getItem('islamic.last')||'null')}catch(e){}if(L&&L.p)$('resume').href='mushaf.html?p='+L.p+'&s='+L.s+'&a='+L.a+'&f=1';else if(last)$('resume').href='mushaf.html?p='+last;
+tab(1);mountNav('quran');
+</script><script src="js/tour.js"></script></body></html>

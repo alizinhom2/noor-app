@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>رسائل المطور</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.m{padding:0;overflow:hidden;margin-bottom:14px}.m img{display:block;width:100%;max-height:220px;object-fit:cover}.m .b{padding:14px 16px}.m h3{margin:0 0 6px;font-size:17px;color:var(--primary)}.m p{margin:0 0 10px;font-size:14px;line-height:1.9;white-space:pre-wrap}.m small{color:var(--muted)}
+.bt{display:block;width:100%;padding:11px;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:700;background:linear-gradient(180deg,#f6df9c,#d5ad5a);color:#3a2b00;box-shadow:0 3px 0 #8a6a24;margin-top:8px}
+.hl{border-color:var(--gold)!important;box-shadow:0 0 0 2px var(--gold2),var(--shadow)}
+#pv{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}#pv canvas{max-width:92vw;max-height:70vh;border-radius:14px}#pv .r{display:flex;gap:10px;width:92vw;max-width:400px}#pv .r button{flex:1;margin:0}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>رسائل المطور</h1></div><div class="wrap" id="main"></div>
+<div id="pv"><canvas id="pc"></canvas><div class="r"><button class="bt" id="pvS">مشاركة البطاقة</button><button class="bt" id="pvC" style="background:var(--bg2);color:var(--primary);box-shadow:none;border:1px solid var(--line)">إغلاق</button></div></div>
+<script src="js/adhan.umd.min.js"></script><script src="js/common.js"></script><script src="js/store.js"></script><script src="js/contests.js"></script><script src="js/alarms.js"></script><script src="js/devmsg.js"></script><script>
+var cvs=null,hid=(new URLSearchParams(location.search)).get('id');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function R(){var L=DevMsg.list();document.getElementById('main').innerHTML=L.length?L.map(function(m,i){return '<div class="card m'+(m.id===hid?' hl':'')+'">'+(m.image?'<img src="'+esc(m.image)+'" alt="" onerror="this.remove()">':'')+'<div class="b"><h3>'+esc(m.title)+'</h3><p>'+esc(m.body)+'</p><small>'+esc(m.date)+'</small><button class="bt" data-i="'+i+'">مشاركة كبطاقة</button></div></div>'}).join(''):'<div class="soon"><p>لا توجد رسائل الآن</p></div>';
+ L.forEach(function(m){DevMsg.seen(m.id)});
+ [].forEach.call(document.querySelectorAll('[data-i]'),function(b){b.onclick=function(){DevMsg.card(L[+b.dataset.i],function(cv){cvs=cv;var p=document.getElementById('pc');p.width=cv.width;p.height=cv.height;p.getContext('2d').drawImage(cv,0,0);document.getElementById('pv').style.display='flex'})}})}
+document.getElementById('pvC').onclick=function(){document.getElementById('pv').style.display='none'};
+document.getElementById('pvS').onclick=function(){if(cvs)Contests.share(cvs,'noor_message.png')};
+R();DevMsg.fetch(function(ch){if(ch)R()},true);mountNav('more');
+</script></body></html>

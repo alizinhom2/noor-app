@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الإعدادات</title>
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<div class="topbar"><a class="iconbtn" href="home.html">›</a><h1>الإعدادات</h1></div>
+<div class="wrap">
+ <div class="card"><h2>المظهر</h2>
+  <label class="f">الوضع</label><select id="theme"><option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+  <label class="f">حجم خط المصحف: <b id="fsv"></b></label><input type="range" id="fs" min="20" max="40" style="width:100%">
+ </div>
+ <div class="card"><h2>مواقيت الصلاة</h2>
+  <label class="f">المدينة</label><select id="city"></select>
+  <div id="custom" style="display:none"><label class="f">خط العرض</label><input type="number" step="any" id="lat"><label class="f">خط الطول</label><input type="number" step="any" id="lon"></div>
+  <p style="margin:10px 0 0"><button class="btn ghost" id="gps">استخدم موقعي (GPS)</button> <span class="d" id="gpsmsg" style="font-size:12px;color:var(--muted)"></span></p>
+  <label class="f">طريقة الحساب</label><select id="method"></select>
+  <label class="f">المذهب (العصر)</label><select id="madhab"><option value="Shafi">الجمهور (ظل المثل)</option><option value="Hanafi">الحنفي (ظل المثلين)</option></select>
+ </div>
+ <div class="card"><h2>الأذان والتنبيهات</h2>
+  <div class="row"><div>إعدادات كل صلاة<div class="d">الأذان، المؤذن، الصوت، التنبيه المسبق، التعديل اليدوي</div></div><a class="btn" href="prayer-settings.html">فتح</a></div>
+  <div class="row"><div>تشغيل الأذان (لكل الصلوات)</div><label class="switch"><input type="checkbox" id="adhanOn"><span></span></label></div>
+  <div class="row"><div>إشعار دائم بمواقيت الصلاة</div><label class="switch"><input type="checkbox" id="persistOn"><span></span></label></div>
+  <label class="f">المؤذن الافتراضي</label><select id="muezzin"></select>
+  <label class="f">تنبيه قبل الأذان الافتراضي (دقيقة، 0 = إيقاف)</label><input type="number" id="preMin" min="0" max="60">
+ </div>
+  <div class="card"><h2>الأذكار التلقائية والخلفية</h2>
+  <div class="row"><div>الأذكار التلقائية<div class="d">نطق ذكر كل فترة بصوت مسجّل</div></div><a class="btn" href="auto-dhikr.html">فتح</a></div>
+  <div class="row"><div>إكمال الصوت بعد الخروج من التطبيق<div class="d">متوقف افتراضيًا: القرآن والأسماء يتوقفان عند الخروج</div></div><label class="switch"><input type="checkbox" id="bgAudio"><span></span></label></div>
+  <div class="row"><div>نافذة عائمة مع الصوت<div class="d">تظهر فوق التطبيقات مع الذكر والتنبيهات الصوتية، وزر ✕ فيها يوقف الصوت فورًا. تحتاج إذن "العرض فوق التطبيقات"</div></div><label class="switch"><input type="checkbox" id="floatOn"><span></span></label></div>
+  <div class="row"><div>متابعة التلاوة بعد نهاية الصفحة<div class="d">متوقف: زر التشغيل يقرأ الصفحة فقط ثم يقف</div></div><label class="switch"><input type="checkbox" id="contPlay"><span></span></label></div>
+  <div class="row"><div>مسح الصوت المخزّن<div class="d">يحذف نسخ أصوات الذكر التلقائي المؤقتة، ويمكنك حذف أصوات الأذكار المحمّلة أيضًا</div></div><div><button class="btn ghost" id="ccA">مسح المؤقت</button> <button class="btn ghost" id="ccB">مسح المحمّل أيضًا</button></div></div>
+  <div class="row"><div>دليل إبقاء التطبيق شغّالًا<div class="d">خطوات حسب نوع الهاتف وحالة الأذونات</div></div><a class="btn ghost" href="keepalive.html">فتح</a></div>
+  <div class="row"><div>استثناء البطارية<div class="d">يمنع النظام من إيقاف التطبيق</div></div><button class="btn ghost" id="bBat">ضبط</button></div>
+  <div class="row"><div>التشغيل التلقائي<div class="d">يفتح صفحة التشغيل التلقائي في هاتفك إن وُجدت، وإلا إعدادات التطبيق</div></div><button class="btn ghost" id="bAuto">فتح</button></div>
+  <p class="d" style="font-size:12px;color:var(--muted)">ثبّت التطبيق في قائمة التطبيقات الأخيرة (قفل) حتى لا يُغلق عند مسح الكل.</p>
+ </div>
+ <div class="card" id="dly"></div>
+ <div class="card"><h2>الأذونات والنظام</h2>
+  <div class="d" style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.8">لضمان عمل الأذان والتنبيهات في الخلفية على أي هاتف: فعّل التشغيل التلقائي، واجعل البطارية «بدون قيود»، وثبّت التطبيق في قائمة المهام الأخيرة، وفعّل «العرض فوق التطبيقات» و«إشعارات ملء الشاشة». التفاصيل حسب نوع الهاتف في صفحة «إبقاء التطبيق شغّالًا».</div>
+  <div class="d" id="nat" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+  <div style="display:grid;gap:8px">
+   <div id="perms"></div>
+   <div id="ovWarn" class="d" style="display:none;font-size:12px;color:#c0392b;line-height:1.8">إذن «العرض فوق التطبيقات» غير متاح في هذه النسخة، لذلك لا يظهر التطبيق في قائمته. حدّث التطبيق إلى أحدث نسخة.</div>
+   <button class="btn" id="bNow">جرّب الأذان الآن</button>
+   <button class="btn ghost" id="bTest">جرّب الأذان بعد دقيقة</button>
+  </div></div>
+ <div class="card"><h2>الأصوات والتحميل</h2>
+  <div class="row"><div>التحميل على Wi-Fi فقط</div><label class="switch"><input type="checkbox" id="dlWifi"><span></span></label></div>
+  <div class="row"><div>تحميل القارئ المختار تلقائيًا<div class="d">في الخلفية مع إشعار تقدم</div></div><label class="switch"><input type="checkbox" id="autoQuran"><span></span></label></div>
+  <div class="row"><div>تشغيل الأذكار تلقائيًا عند فتحها</div><label class="switch"><input type="checkbox" id="adhkarAuto"><span></span></label></div>
+  <label class="f">قارئ الآيات في الورد والتفسير</label><select id="ayahRec"></select>
+  <div class="row"><div>تحميل الأصوات<div class="d">المؤذنون والقراء والسور</div></div><a class="btn" href="downloads.html">فتح</a></div></div>
+ <div class="card" style="display:none"><div class="row"><div>تحميل الأصوات<div class="d">المؤذنون والقراء والسور</div></div><a class="btn" href="downloads.html">فتح</a></div></div>
+<div class="card" id="voice"><h2>التعرف على الصوت</h2>
+  <p class="d" style="font-size:12px;color:var(--muted);line-height:1.9;margin:0 0 10px">البحث الصوتي يستخدم خدمة Google عند وجود إنترنت. بدون إنترنت يعمل Whisper small المنزَّل على جهازك، ثم يُطابَق الكلام مع آيات المصحف.</p>
+  <div class="row"><div>Whisper small بلا إنترنت<div class="d" id="wst" style="font-size:12px">...</div></div><div><button class="btn" id="wdl">تنزيل</button> <button class="btn ghost" id="wcan" style="display:none">إيقاف</button> <button class="btn ghost" id="wdel" style="display:none">حذف</button></div></div>
+  <div id="wbar" style="display:none;height:8px;border-radius:6px;background:var(--bg2);margin:6px 0;overflow:hidden"><i id="wfill" style="display:block;height:100%;width:0;background:var(--primary);border-radius:6px;transition:width .4s"></i></div>
+  <div class="row"><div>جرّب بلا إنترنت<div class="d" style="font-size:12px">يسجّل ثم يعرض النص كما سمعه النموذج، للتجربة فقط</div></div><button class="btn ghost" id="wtest">تجربة</button></div>
+  <div id="wres" style="font-size:18px;line-height:2;margin-top:6px"></div><div id="wraw" class="d" style="font-size:12px;color:var(--muted)"></div>
+  <h2 style="margin-top:16px;font-size:15px">حزمة Google للعربية</h2>
+  <div id="voff" style="font-size:13px;color:var(--muted);line-height:1.9"><span id="voffTxt"></span><br><button id="voffDl" class="btn" style="margin-top:8px;font-size:14px">تنزيل حزمة العربية</button> <button id="voffBtn" class="btn ghost" style="margin-top:8px;font-size:14px">فتح إعدادات الصوت</button> <button id="voffDiag" class="btn ghost" style="margin-top:8px;font-size:14px">تشخيص الصوت</button><div id="voffOut" style="margin-top:8px;font-size:12px"></div><div id="voffBar" style="display:none;height:8px;border-radius:6px;background:var(--bg2);margin-top:8px;overflow:hidden"><i id="voffFill" style="display:block;height:100%;width:0;background:var(--primary);border-radius:6px;transition:width .4s"></i></div><details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;color:var(--gold)">خطوات التنزيل اليدوي</summary><div style="margin-top:4px">الطريقة الأسهل على أندرويد 13 وأحدث: زر «تنزيل حزمة العربية» بالأعلى. يدويًا: افتح تطبيق <b>Google</b> ثم صورتك أعلى اليمين ثم <b>الإعدادات</b> ثم <b>الصوت</b> ثم <b>التعرّف على الكلام بلا إنترنت</b> ثم اختر <b>العربية</b> ونزّلها. تنبيه: صفحة «الصوت» التي فيها أصوات المساعد (Cosmo وغيرها) ليست المطلوبة؛ المطلوب قسم «التعرّف على الكلام بلا إنترنت». إن لم تجدها: من لوحة المفاتيح <b>Gboard</b> ثم <b>الكتابة بالصوت</b> ثم <b>التعرّف على الكلام بلا إنترنت</b>. المسار يختلف من هاتف لآخر. بعد التنزيل اضغط «تشخيص الصوت» للتأكد من ظهور العربية.</div></details></div>
+ </div>
+  <div class="card"><h2>عن التطبيق</h2><a class="btn ghost" href="about.html">من نحن</a></div>
+</div>
+<script src="js/adhan.umd.min.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script><script src="js/prayer.js"></script><script src="js/store.js"></script><script src="js/alarms.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+Object.keys(CITIES).forEach(function(k){$('city').insertAdjacentHTML('beforeend','<option value="'+k+'">'+CITIES[k][0]+'</option>')});
+Object.keys(METHODS).forEach(function(k){$('method').insertAdjacentHTML('beforeend','<option value="'+k+'">'+METHODS[k]+'</option>')});
+Object.keys(MUEZZINS).forEach(function(k){$('muezzin').insertAdjacentHTML('beforeend','<option value="'+k+'">'+MUEZZINS[k][0]+'</option>')});
+Object.keys(AYAH_BASES).forEach(function(k){$('ayahRec').insertAdjacentHTML('beforeend','<option value="'+k+'">'+RECITERS[k]+'</option>')});$('ayahRec').value=ayahReciter();$('ayahRec').onchange=function(){Settings.set('ayahRec',+this.value)};
+['theme','city','method','madhab','muezzin'].forEach(function(k){$(k).value=Settings.get(k)});
+$('dlWifi').checked=Settings.get('dlWifi')===true;$('dlWifi').onchange=function(){Settings.set('dlWifi',this.checked)};$('adhanOn').checked=!!Settings.get('adhanOn');$('floatOn').checked=Settings.get('floatOn')!==false;$('preMin').value=Settings.get('preMin');$('fs').value=Settings.get('fontSize');$('fsv').textContent=ar(Settings.get('fontSize'));
+$('lat').value=Settings.get('lat');$('lon').value=Settings.get('lon');
+function showCustom(){$('custom').style.display=$('city').value==='custom'?'block':'none'}showCustom();
+$('theme').onchange=function(){Settings.set('theme',this.value);applyTheme()};
+$('city').onchange=function(){var c=CITIES[this.value];Settings.set('city',this.value);if(this.value!=='custom'){Settings.set('lat',c[1]);Settings.set('lon',c[2]);$('lat').value=c[1];$('lon').value=c[2]}showCustom()};
+$('lat').onchange=function(){Settings.set('lat',parseFloat(this.value)||0)};$('lon').onchange=function(){Settings.set('lon',parseFloat(this.value)||0)};
+$('method').onchange=function(){Settings.set('method',this.value)};$('madhab').onchange=function(){Settings.set('madhab',this.value)};
+$('muezzin').onchange=function(){Settings.set('muezzin',this.value);Alarms.sync()};$('adhanOn').onchange=function(){Settings.set('adhanOn',this.checked);Alarms.sync()};
+$('floatOn').onchange=function(){Settings.set('floatOn',this.checked);if(window.Native&&Native.setFloatPref)Native.setFloatPref(this.checked)};
+$('preMin').onchange=function(){Settings.set('preMin',Math.max(0,Math.min(60,parseInt(this.value)||0)));Alarms.sync()};
+$('fs').oninput=function(){Settings.set('fontSize',parseInt(this.value));$('fsv').textContent=ar(this.value)};
+$('ccA').onclick=function(){if(window.Native&&Native.clearAudioCache)Native.toast('تم حذف '+Native.clearAudioCache(false)+' ملف');else alert('داخل التطبيق فقط')};$('ccB').onclick=function(){if(window.Native&&Native.clearAudioCache)Native.toast('تم حذف '+Native.clearAudioCache(true)+' ملف');else alert('داخل التطبيق فقط')};
+$('gps').onclick=function(){$('gpsmsg').textContent='جاري التحديد...';Loc.get(function(la,lo){Settings.set('city','custom');Settings.set('lat',la);Settings.set('lon',lo);var pl='';try{if(window.Native&&Native.placeName)pl=Native.placeName(la,lo)||''}catch(e){}Settings.set('placeLabel',pl||'موقعي');$('city').value='custom';showCustom();$('lat').value=la;$('lon').value=lo;$('gpsmsg').textContent='تم تحديد موقعك'+(pl?': '+pl:'');if(window.Alarms)Alarms.sync()},function(c){$('gpsmsg').textContent=Loc.msg(c);if(c==='off')Loc.openSettings()},function(x){var m=Loc.st(x);if(m)$('gpsmsg').textContent=m})};
+function tcfg(){var c=pcfg('fajr');return{f:'adhan/'+(c.muezzin||Settings.get('muezzin'))+'.mp3',v:c.vol/100,m:c.mode}}
+$('bNow').onclick=function(){if(!window.Native||!Native.testNow){alert('هذه الميزة تعمل داخل التطبيق فقط');return}var t=tcfg();var r=Native.testNow(t.f,t.v,t.m);Native.toast(String(r))};
+$('bTest').onclick=function(){if(!window.Native||!Native.testIn){alert('هذه الميزة تعمل داخل التطبيق فقط');return}var t=tcfg();var r=Native.testIn(60,t.f,t.v,t.m);Native.toast(String(r))};
+Alarms.mountDaily(document.getElementById('dly'));mountNav('more');
+
+(function(){var W=function(i){return document.getElementById(i)};
+function ar2(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function upd(){if(!window.Native||!Native.offInfo){W('wst').textContent='يعمل داخل التطبيق فقط';W('wdl').style.display='none';W('wtest').disabled=true;return}
+ var d={};try{d=JSON.parse(Native.offInfo())}catch(e){}var st=d.state||'idle',bar=W('wbar');
+ W('wdl').style.display=(st==='idle'||st==='paused'||st==='error')?'':'none';W('wdl').textContent=st==='paused'||st==='error'?'استئناف التنزيل':'تنزيل';
+ W('wcan').style.display=(st==='downloading'||st==='verifying')?'':'none';W('wdel').style.display=(st==='ready'||st==='paused'||st==='error'||d.pct>0&&st!=='downloading'&&st!=='verifying')?'':'none';
+ bar.style.display=(st==='downloading'||st==='verifying')?'block':'none';W('wfill').style.width=(d.pct||0)+'%';
+ var t='';
+ if(d.arm64===false)t='هذا الجهاز لا يدعم النموذج (يحتاج arm64)';
+ else if(st==='ready')t='جاهز ✓ ('+ar2(d.tot)+' ميجا على الجهاز)';
+ else if(st==='downloading')t='جاري التنزيل '+ar2(d.pct)+'٪ ('+ar2(d.mb)+' / '+ar2(d.tot)+' ميجا)'+(d.kbs?' · '+ar2(d.kbs)+' ك.ب/ث':'');
+ else if(st==='verifying')t='جاري التحقق من الملف (SHA-256)...';
+ else if(st==='paused')t='متوقف عند '+ar2(d.pct)+'٪، يمكنك الاستئناف';
+ else if(st==='error')t='فشل: '+d.err+(d.pct?' (يمكنك الاستئناف)':'');
+ else t='غير منزّل، الحجم حوالي '+ar2(d.tot||358)+' ميجا (مساحة حرة '+ar2(d.free||0)+' ميجا)';
+ W('wst').textContent=t;W('wtest').disabled=st!=='ready'}
+W('wdl').onclick=function(){if(window.Settings&&Settings.get('dlWifi')===true&&Native.isMetered&&Native.isMetered()){W('wst').textContent='خيار «التحميل على Wi-Fi فقط» مفعّل وأنت على بيانات الجوال';return}Native.offDownload();setTimeout(upd,300)};
+W('wcan').onclick=function(){Native.offCancel();setTimeout(upd,600)};
+W('wdel').onclick=function(){if(confirm('حذف نموذج التعرف بلا إنترنت من الجهاز؟')){Native.offDelete();setTimeout(upd,300)}};
+var rec=false;
+W('wtest').onclick=function(){if(rec){Native.offStopTest();return}W('wres').textContent='';W('wraw').textContent='';rec=true;W('wtest').textContent='إيقاف';Native.offTest()};
+function endT(){rec=false;W('wtest').textContent='تجربة'}
+window.onOffTest=function(c,raw,ms,am){endT();W('wres').textContent=c;W('wraw').textContent='النص الخام: '+raw+' | التحويل '+ms+' ملي ثانية لمقطع '+(am/1000).toFixed(1)+' ث'};
+window.onOffTestError=function(m){endT();W('wres').textContent=m};
+if(!window.onVoiceState)window.onVoiceState=function(s){if(rec&&s==='listening')W('wres').textContent='تكلّم الآن...';else if(rec&&s==='preparing')W('wres').textContent='جاري تجهيز النموذج...'};
+upd();setInterval(upd,1000);
+if(location.hash==='#voice')setTimeout(function(){W('voice').scrollIntoView()},300)})();
+(function(){var $=function(i){return document.getElementById(i)};
+$('voffBtn').onclick=function(){try{sessionStorage.setItem('noor.voff','1')}catch(e){}$('voff').style.display='none';if(window.Native&&Native.openVoiceSettings)Native.openVoiceSettings()};
+$('voffDl').onclick=function(){if(window.Native&&Native.downloadVoicePack){if(Settings.get('dlWifi')===true&&Native.isMetered&&Native.isMetered()){onVoiceDlStatus('needwifi',0);return}Native.downloadVoicePack()}else if(window.Native&&Native.openVoiceSettings)Native.openVoiceSettings()};
+window.__vdlPoll=0;
+function vdlBar(v){var b=$('voffBar');if(v==null){b.style.display='none';return}b.style.display='block';$('voffFill').style.width=v+'%'}
+function vdlStopPoll(){if(window.__vdlPoll){clearInterval(window.__vdlPoll);window.__vdlPoll=0}window.__vdlPolling=false}
+function vdlList(x){try{var d=JSON.parse(x);function L(a){return (a&&a.length)?a.join('، '):'لا شيء'}return '\nمثبتة: '+L(d.installed)+'\nمدعومة بلا إنترنت: '+L(d.supported)+'\nمتاحة أونلاين: '+L(d.online)+'\nقيد التنزيل: '+L(d.pending)}catch(e){return ''}}
+window.onVoiceDlStatus=function(st,v,x){$('voff').style.display='block';$('voffOut').style.whiteSpace='pre-line';
+if(st==='trying'){$('voffTxt').textContent='حزمة العربية';vdlBar(null);$('voffOut').textContent='جاري طلب الحزمة بلغة '+x+'...'}
+else if(st==='unsupported'){vdlBar(null);vdlStopPoll();$('voffOut').textContent='الجهاز يقول إن العربية غير مدعومة للتعرف بلا إنترنت (كود 12)، لا تُنزَّل حزمة عربية على هذا الجهاز. البحث الصوتي سيعمل عبر الإنترنت فقط.'+vdlList(x)}
+else if(st==='progress'){$('voffTxt').textContent='جاري تنزيل حزمة العربية للعمل بلا إنترنت';vdlBar(v);$('voffOut').textContent='التنزيل '+v+'٪'}
+else if(st==='scheduled'){$('voffTxt').textContent='حزمة العربية';vdlBar(null);$('voffOut').textContent='النظام (وليس التطبيق) أجّل التنزيل لأن شروطه لم تتحقق بعد، غالبًا ينتظر Wi-Fi أو الشاحن أو بطارية كافية، وسيكتمل تلقائيًا بمجرد تحققها. أعد فتح الصفحة لاحقًا واضغط «تشخيص الصوت».'}
+else if(st==='done'){vdlBar(100);vdlStopPoll();$('voffOut').textContent='اكتمل تنزيل حزمة العربية ✓ جرّب البحث الصوتي الآن، أو اضغط «تشخيص الصوت» للتأكد.';$('voffBar').style.display='none'}
+else if(st==='error'){vdlBar(null);vdlStopPoll();$('voffOut').textContent='تعذر التنزيل (كود '+v+(x?' للغة '+x:'')+'). جرّب «خطوات التنزيل اليدوي» بالأسفل.'}
+else if(st==='sent'){$('voffTxt').textContent='حزمة العربية';vdlBar(null);$('voffOut').textContent='أُرسل طلب التنزيل، جاري متابعة الحالة...';window.__vdlPolling=true;var n=0;vdlStopPoll();window.__vdlPolling=true;window.__vdlPoll=setInterval(function(){n++;if(n>20){vdlStopPoll();$('voffOut').textContent='لم يكتمل التنزيل بعد دقيقة؛ أكمل من «خطوات التنزيل اليدوي» بالأسفل.';return}if(window.Native&&Native.voiceDiag)Native.voiceDiag()},15000)}
+else if(st==='needwifi'){vdlBar(null);$('voffOut').textContent='إعداد «التحميل على Wi-Fi فقط» مفعّل وأنت على بيانات الجوال. اتصل بـ Wi-Fi أو أوقف الإعداد من الإعدادات ثم أعد المحاولة.'}
+else if(st==='unavailable'||st==='exception'){vdlBar(null);$('voffOut').textContent='التنزيل المباشر غير متاح على جهازك، اتبع «خطوات التنزيل اليدوي» بالأسفل أو زر «فتح إعدادات الصوت».'}};
+$('voffDiag').onclick=function(){$('voffOut').textContent='جاري الفحص...';if(window.Native&&Native.voiceDiag)Native.voiceDiag();else $('voffOut').textContent='الفحص يعمل داخل التطبيق فقط'};
+window.onVoiceDiagError=function(c){$('voffOut').textContent=c==9?'الفحص يحتاج إذن الميكروفون، اسمح به ثم أعد المحاولة':'تعذر الفحص (كود '+c+')'};
+window.onVoiceDiag=function(j){try{var d=typeof j==='string'?JSON.parse(j):j;
+ if(window.__vdlPolling){var _i=d.installed||[];if(_i.filter(function(x){return /^ar/i.test(x)}).length){vdlStopPoll();vdlBar(100);$('voffOut').textContent='اكتمل تنزيل حزمة العربية ✓ جرّب البحث الصوتي الآن.';setTimeout(function(){vdlBar(null)},2500)}return}
+ if(d.err){$('voffOut').textContent=d.err==='no_service'?'لا توجد خدمة تعرف صوتي على الجهاز: ثبّت «خدمات Google للتعرف الصوتي» من المتجر واجعلها الافتراضية من إعدادات الصوت.':(d.err==='old_sdk'?'فحص الحزم يحتاج أندرويد 13 أو أحدث':'تعذر الفحص');return}
+ var inst=d.installed||[],sup=d.supported||[];
+ var arInst=inst.filter(function(x){return /^ar/i.test(x)});
+ $('voffOut').textContent='اللغات المثبتة للعمل بلا إنترنت: '+(inst.length?inst.join('، '):'لا شيء')+(arInst.length?' — العربية مثبتة؛ إن استمر الخطأ فالمشكلة في الخدمة الافتراضية نفسها.':(sup.length&&!sup.filter(function(x){return /^ar/i.test(x)}).length?' — العربية غير مدعومة بلا إنترنت على هذا الجهاز؛ البحث الصوتي سيعمل عبر الإنترنت.':' — العربية غير مثبتة؛ اضغط «تنزيل حزمة العربية».'))+'\nمدعومة بلا إنترنت: '+(sup.length?sup.join('، '):'لا شيء')+'\nمتاحة أونلاين: '+((d.online||[]).length?d.online.join('، '):'لا شيء')+'\nقيد التنزيل: '+((d.pending||[]).length?d.pending.join('، '):'لا شيء');$('voffOut').style.whiteSpace='pre-line';
+}catch(e){$('voffOut').textContent='تعذر قراءة نتيجة الفحص'}};
+})();
+</script><script src="js/tour.js"></script></body></html>

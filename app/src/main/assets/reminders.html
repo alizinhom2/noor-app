@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التنبيهات الصوتية</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+.rm{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:10px}
+.rm .tm{font-size:22px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.rm .nm{flex:1}.rm .nm b{display:block}.rm .nm span{font-size:12px;color:var(--muted)}
+.fab{position:fixed;left:18px;bottom:84px;z-index:30;height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--gold);color:#fff;font-family:inherit;font-size:15px;font-weight:700;box-shadow:var(--shadow)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end}.sheet.on{display:flex}.sheet>div{width:100%;max-height:90vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px 30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:8px 14px;font-family:inherit;color:var(--ink);font-size:13px}.chips button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.del{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);display:grid;place-items:center}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>التنبيهات الصوتية</h1></div>
+<div class="wrap">
+ <div class="card"><div style="font-size:13px;color:var(--muted);line-height:1.8">قبل الموعد بدقائق يصل تذكير بإشعار. وعند الموعد يُشغَّل دعاء المناسبة المسجَّل بصوت حمد الدريهم من داخل التطبيق، بدون صوت الجهاز. لازم تسمح بالمنبهات الدقيقة من الإعدادات.</div></div>
+ <div class="card" id="dly"></div>
+ <div id="list"></div>
+</div>
+<button class="fab" id="add">+ تنبيه جديد</button>
+<div class="sheet" id="sheet"><div>
+ <h2 style="margin:0 0 8px;color:var(--primary)">تنبيه جديد</h2>
+ <label class="f">المناسبة (الدعاء)</label><div class="chips" id="occ"></div>
+ <label class="f">نص التذكير (سوف ...)</label><input type="text" id="title" placeholder="مثال: تخرج إلى السوق">
+ <label class="f">الوقت</label><input type="time" id="time" value="11:00">
+ <label class="f">التكرار</label><select id="rep"><option value="once">مرة واحدة</option><option value="daily">كل يوم</option><option value="weekdays">أيام العمل (بدون الجمعة والسبت)</option><option value="friday">كل جمعة</option><option value="monthu">الاثنين والخميس</option></select>
+ <div id="dtw"><label class="f">التاريخ</label><input type="text" id="date" placeholder="YYYY-MM-DD"></div>
+ <label class="f">تذكير مسبق بالدقائق</label><select id="pre"><option>0</option><option>5</option><option selected>10</option><option>15</option><option>30</option><option>60</option></select>
+ <p style="display:flex;gap:8px"><button class="btn" id="save" style="flex:1">حفظ</button><button class="btn ghost" id="cancel">إلغاء</button></p>
+</div></div>
+<script src="data/adhkar-data.js"></script><script src="data/quran.js"></script><script src="js/adhan.umd.min.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script><script src="js/prayer.js"></script><script src="js/store.js"></script><script src="js/alarms.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},N=window.Native;
+/* occasion: label, reminder phrase, adhkar category id */
+var OCC=[['الخروج للسوق','تخرج إلى السوق',98],['الخروج من المنزل','تخرج من المنزل',8],['دخول المنزل','تدخل المنزل',9],['الذهاب للمسجد','تذهب إلى المسجد',10],['دخول المسجد','تدخل المسجد',11],['الخروج من المسجد','تخرج من المسجد',12],['السفر','تسافر',96],['الركوب','تركب',95],['النوم','تنام',2],['الاستيقاظ','تستيقظ',3],['قبل الطعام','تأكل',69],['بعد الطعام','تنتهي من الطعام',70],['دخول الخلاء','تدخل الخلاء',4],['الوضوء','تتوضأ',6],['الاستخارة','تصلي الاستخارة',28],['الذهاب إلى العمل','تخرج إلى العمل',8],['الخروج من العمل','تنهي عملك',129],['العودة إلى المنزل','تعود إلى المنزل',9],['بدء المذاكرة أو العمل','تبدأ عملك',43],['بداية الاجتماع','تدخل الاجتماع',84],['نهاية الاجتماع','تنتهي من الاجتماع',85],['لبس ثوب','تلبس ثوبك',14],['زيارة مريض','تزور مريضًا',49],['الاستغفار','تستغفر الله',129],['التسبيح','تسبح الله',130],['الصلاة على النبي','تصلي على النبي',107],['الهم والحزن','تدعو بدعاء الهم',34],['قضاء الدين','تدعو لقضاء الدين',41],['رؤية الهلال','تترقب الهلال',67],['المطر','تدعو عند المطر',64],['إفطار الصائم','تفطر',68],['مخصص (بدون دعاء)','',0]];
+var C={};ADHKAR.forEach(function(c){C[c.id]=c});var sel=0;
+function card(r,i){var occ=r.cid?C[r.cid].n:'بدون دعاء';return '<div class="rm"><div class="tm">'+ar(r.time)+'</div><div class="nm"><b>'+r.title+'</b><span>'+occ+' · '+({once:'مرة ('+r.date+')',daily:'كل يوم',weekdays:'أيام العمل',friday:'كل جمعة',monthu:'الاثنين والخميس'}[r.repeat])+(r.pre?' · تذكير قبل '+ar(r.pre)+' د':'')+'</span></div><label class="switch"><input type="checkbox" data-t="'+i+'" '+(r.on?'checked':'')+'><span></span></label><button class="del" data-p="'+i+'">▶</button><button class="del" data-d="'+i+'" data-ic="trash"></button></div>'}
+function draw(){var L=Reminders.load();$('list').innerHTML=L.length?L.map(card).join(''):'<div class="soon"><div class="e" data-ic="clock"></div><p>لا توجد تنبيهات. اضغط «تنبيه جديد»</p></div>';paintIcons();
+ document.querySelectorAll('[data-t]').forEach(function(e){e.onchange=function(){var l=Reminders.load();l[+this.dataset.t].on=this.checked;Reminders.save(l);Alarms.sync()}});
+ document.querySelectorAll('[data-d]').forEach(function(e){e.onclick=function(){var l=Reminders.load();l.splice(+this.dataset.d,1);Reminders.save(l);draw();Alarms.sync()}});
+ document.querySelectorAll('[data-p]').forEach(function(e){e.onclick=function(){var r=Reminders.load()[+this.dataset.p];if(!r)return;var c=(window.REM_CLIP&&REM_CLIP[+r.cid])||window.REM_CLIP_DEF;if(window.Native){Bridge.send('test_adhkar',{title:r.title,text:'تجربة: '+r.title,clips:c});if(Native.toast)Native.toast('يُشغَّل الآن في الخلفية. للإيقاف: زر إيقاف في الإشعار')}else if(c){try{new Audio(c).play()}catch(x){}}}})}
+function drawOcc(){$('occ').innerHTML=OCC.map(function(o,i){return '<button data-o="'+i+'" class="'+(i===sel?'on':'')+'">'+o[0]+'</button>'}).join('');
+ document.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){sel=+this.dataset.o;if(OCC[sel][1])$('title').value=OCC[sel][1];drawOcc()}})}
+function dateTog(){$('dtw').style.display=$('rep').value==='once'?'block':'none'}
+$('rep').onchange=dateTog;
+$('add').onclick=function(){sel=0;$('title').value=OCC[0][1];$('date').value=Store.day();dateTog();drawOcc();$('sheet').className='sheet on'};
+$('cancel').onclick=function(){$('sheet').className='sheet'};
+$('save').onclick=function(){var t=$('title').value.trim();if(!t){alert('اكتب نص التذكير');return}
+ var o=OCC[sel],cid=o[2],cat=cid?C[cid]:null;
+ var r={uid:Date.now()%100000,title:t,time:$('time').value||'11:00',repeat:$('rep').value,date:$('date').value||Store.day(),pre:parseInt($('pre').value)||0,on:true,cid:cid,file:'',duaText:cat?cat.i[0][0]:''};
+ var l=Reminders.load();l.push(r);Reminders.save(l);
+ $('sheet').className='sheet';draw();Alarms.sync()};
+if(qs('seed')&&!Reminders.load().length){Reminders.save([{uid:1,title:'تخرج إلى السوق',time:'11:00',repeat:'daily',date:'',pre:10,on:true,cid:98,file:'',duaText:''},{uid:2,title:'تنام',time:'22:30',repeat:'weekdays',date:'',pre:15,on:true,cid:2,file:'',duaText:''}])}
+Alarms.mountDaily($('dly'));draw();mountNav('alerts');
+</script><script src="js/tour.js"></script></body></html>

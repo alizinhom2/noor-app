@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التحميلات</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>.dl{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.dl:last-child{border:0}.dl .nm{flex:1;font-size:15px}.dl .st{font-size:12px;color:var(--muted)}.ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);display:grid;place-items:center;cursor:pointer}.ib.ok{color:var(--primary);border-color:var(--primary)}.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--gold);width:0;float:right}</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>التحميلات</h1></div>
+<div class="wrap">
+ <div class="card"><div class="d" id="free" style="font-size:13px;color:var(--muted)"></div></div>
+ <div class="card"><h2>التحميل في الخلفية</h2><div class="d" id="bgst" style="font-size:13px;color:var(--muted);margin-bottom:8px"></div>
+  <div style="display:grid;gap:8px"><button class="btn" id="bgMz">تحميل كل المؤذنين في الخلفية</button><button class="btn" id="bgQ">تحميل كل سور القارئ المختار في الخلفية</button><button class="btn ghost" id="bgX">إلغاء التحميلات</button></div></div>
+ <div class="card"><h2>المؤذنون</h2><div id="mz"></div></div>
+ <div class="card"><h2>تلاوة القرآن (مع تظليل الكلمات)</h2><label class="f">القارئ</label><select id="rec"></select>
+  <p><button class="btn ghost" id="all">تحميل كل السور (حجم كبير)</button></p><div id="sr"></div></div>
+
+ <div class="card"><h2>إضافة مؤذن</h2>
+  <input type="text" id="mzq" placeholder="ابحث باسم المؤذن (عربي أو إنجليزي)"><p><button class="btn" id="mzgo">بحث</button></p>
+  <input type="text" id="mznm" placeholder="الاسم الذي سيظهر (اختياري)" style="margin-bottom:8px">
+  <div id="mzr"></div>
+  <p><button class="btn ghost" id="mzfile">إضافة مؤذن من ملف في الهاتف</button></p></div>
+ <div class="card"><h2>إضافة قارئ</h2>
+  <input type="text" id="rcq" placeholder="ابحث باسم القارئ (عربي أو إنجليزي)"><p><button class="btn" id="rcgo">بحث</button></p>
+  <div id="rcr"></div>
+  <input type="text" id="rcnm" placeholder="اسم القارئ (للإضافة من ملفات)" style="margin:12px 0 8px">
+  <button class="btn ghost" id="rcfile">إضافة قارئ من ملفات في الهاتف</button><div id="rcm" style="margin-top:8px"></div></div>
+ <div class="card"><h2>المضاف</h2><div id="cust"></div></div>
+</div>
+<script src="data/quran.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script><script src="js/net.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},N=window.Native,rec=Settings.get('reciter')||7,queue=[];
+function svg(n){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC_[n]+'</svg>'}
+var IC_={download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',check:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',play:'<path d="M7 4l13 8-13 8z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>'};
+$('free').textContent=N?('المساحة الفارغة: '+N.freeMB()+' ميجابايت'):'التحميل يعمل داخل التطبيق فقط (أنت الآن في المتصفح)';
+function mzRow(id){var ok=N&&N.exists(mzRel(id));return '<div class="dl" data-mz="'+id+'"><div class="nm">'+MUEZZINS[id][0]+'<div class="st" id="s_m_'+id+'">'+(ok?'محمّل':'غير محمّل')+'</div></div><button class="ib" data-pv="'+id+'">'+svg('play')+'</button><button class="ib '+(ok?'ok':'')+'" data-mzd="'+id+'">'+svg(ok?'trash':'download')+'</button></div>'}
+function drawMz(){$('mz').innerHTML=Object.keys(MUEZZINS).map(mzRow).join('')}
+function srRow(i){var n=i+1,ok=N&&Quran.isDownloaded(rec,n);if(!CustomSrc.hasSurah(rec,n))return '';return '<div class="dl"><div class="nm">'+ar(n)+'. '+SURAHS[i][0]+'<div class="st" id="s_a_'+n+'">'+(ok?'محمّلة':'غير محمّلة')+'</div></div><button class="ib '+(ok?'ok':'')+'" data-sd="'+n+'">'+svg(ok?'trash':'download')+'</button></div>'}
+function drawSr(){var h='';for(var i=0;i<114;i++)h+=srRow(i);$('sr').innerHTML=h}
+function refreshRec(){rec=+(Settings.get('reciter')||7);if(!RECITERS[rec])rec=7;$('rec').innerHTML='';Object.keys(RECITERS).forEach(function(k){$('rec').insertAdjacentHTML('beforeend','<option value="'+k+'">'+recLabel(k)+'</option>')});$('rec').value=rec;drawSr()}
+refreshRec();
+$('rec').onchange=function(){rec=+this.value;Settings.set('reciter',rec);drawSr()};
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(!N&&(b.dataset.mzd||b.dataset.sd||b.dataset.pv||b.id==='all')){alert('يعمل داخل التطبيق فقط');return}
+ if(b.dataset.mzd){var id=b.dataset.mzd;if(N.exists(mzRel(id))){N.deleteFile(mzRel(id));drawMz()}else{N.download('m_'+id,mzUrl(id),mzRel(id));$('s_m_'+id).textContent='جاري التحميل...'}}
+ if(b.dataset.pv){var id=b.dataset.pv;if(!N.exists(mzRel(id))){N.toast('حمّل المؤذن أولاً');return}Player.play(mzRel(id),1,0)}
+ if(b.dataset.sd){var n=+b.dataset.sd;if(Quran.isDownloaded(rec,n)){N.deleteFile(Quran.rel(rec,n));N.deleteFile(Quran.trel(rec,n));drawSr()}else{downloadSurah(rec,n);$('s_a_'+n).textContent='جاري التحميل...'}}
+ if(b.id==='all'){queue=[];for(var n=1;n<=114;n++)if(!Quran.isDownloaded(rec,n)&&CustomSrc.hasSurah(rec,n))queue.push(n);next()}
+});
+function next(){if(!queue.length)return;var n=queue.shift();downloadSurah(rec,n);window.__q=n}
+addDlListener(function(id,p,st){var t=id.split('_'),kind=t[0];
+ if(kind==='m'){var el=$('p_m_'+t[1]);if(el)el.style.width=p+'%';if(st==='done'){drawMz()}if(st==='error'){$('s_m_'+t[1]).textContent='فشل التحميل'}}
+ if(kind==='a'){var n=t[2],el=$('p_a_'+n);if(el)el.style.width=p+'%';var s=$('s_a_'+n);if(s&&st==='progress')s.textContent='جاري التحميل';if(st==='done'){drawSr();next()}if(st==='error'){if(s)s.textContent='فشل التحميل';next()}}});
+drawMz();drawSr();mountNav('more');
+
+function bgQueue(items){if(!N||!N.queueDownloads){alert('يعمل داخل التطبيق فقط');return}if(!items.length){N.toast('كل شيء محمّل');return}N.queueDownloads(JSON.stringify(items),Settings.get('dlWifi')===true);N.toast('بدأ التحميل في الخلفية')}
+$('bgMz').onclick=function(){bgQueue(Object.keys(MUEZZINS).filter(function(m){return !N||!N.exists(mzRel(m))}).map(function(m){return{id:'m_'+m,url:mzUrl(m),rel:mzRel(m),label:'أذان '+MUEZZINS[m][0]}}))};
+$('bgQ').onclick=function(){var it=[];for(var n=1;n<=114;n++){if(!Quran.isDownloaded(rec,n)){var ri=recItem(rec,n);if(ri)it.push(ri)}}bgQueue(it)};
+$('bgX').onclick=function(){if(N&&N.cancelDownloads){N.cancelDownloads();N.toast('تم الإلغاء')}};
+function bgState(){if(!N||!N.downloadState){$('bgst').textContent='يعمل داخل التطبيق فقط';return}var s={};try{s=JSON.parse(N.downloadState())}catch(e){}$('bgst').textContent='في الانتظار: '+ar(s.pending||0)+' · الوضع: '+(Settings.get('dlWifi')===true?'Wi-Fi فقط':'أي شبكة')}
+bgState();setInterval(bgState,3000);
+</script><script src="js/finder.js"></script><script src="js/tour.js"></script></body></html>

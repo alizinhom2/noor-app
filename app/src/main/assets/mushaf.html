@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>المصحف</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+body{padding-bottom:0;overflow-x:hidden}
+.mtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.mtop .ttl{flex:1;text-align:center;font-family:'AmiriQuran',serif;font-size:20px;color:var(--primary)}
+.mtop .iconbtn{background:var(--bg2);color:var(--ink)}
+.stage{padding:12px 10px 90px}
+.page{position:relative;max-width:620px;margin:0 auto;padding:16px 14px 12px;background:var(--page);border-radius:10px;border:3px double var(--gold);box-shadow:var(--shadow),inset 0 0 0 5px var(--page),inset 0 0 0 6px var(--gold2)}
+.phead{display:flex;justify-content:space-between;font-family:'AmiriQuran',serif;font-size:15px;color:var(--gold);padding:2px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.txt{font-family:'AmiriQuran',serif;line-height:2.25;text-align:justify;text-align-last:center;color:var(--ink);word-spacing:2px}
+.ay{cursor:pointer;border-radius:6px;transition:background .2s}
+.txt,.txt *,.banner,.bism{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ay.sel{background:rgba(180,138,60,.28)}
+.end{color:var(--gold);font-size:.78em;white-space:nowrap;padding:0 2px}
+.banner{margin:10px 0 4px;padding:8px;text-align:center;font-family:'AmiriQuran',serif;font-size:22px;color:var(--primary2);border:2px solid var(--gold);border-radius:12px;background:linear-gradient(90deg,transparent,rgba(180,138,60,.22),transparent)}
+html[data-theme=dark] .banner{color:var(--gold2)}
+.bism{text-align:center;font-family:'AmiriQuran',serif;font-size:1.05em;margin:4px 0 6px;color:var(--ink)}
+.pfoot{text-align:center;color:var(--muted);font-size:14px;padding-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.bar button{flex:none;width:46px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:18px;font-family:inherit}
+.bar input[type=range]{flex:1;direction:ltr;transform:scaleX(-1)}
+.bar .pn{min-width:56px;text-align:center;font-weight:700;color:var(--primary)}
+.w{border-radius:6px;cursor:pointer}.ay.flash{animation:fl 4.5s ease forwards;border-radius:8px}@keyframes fl{0%,60%{background:rgba(212,160,23,.55);box-shadow:0 0 0 3px rgba(212,160,23,.55)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
+.w.hl{background:var(--gold);color:#fff;box-shadow:0 0 0 2px var(--gold)}
+html[data-theme=dark] .w.hl{color:#101d18}
+.ay.reading{background:rgba(180,138,60,.14)}
+.abar{position:fixed;left:8px;right:8px;bottom:66px;z-index:26;display:none;align-items:center;gap:6px;padding:8px;background:var(--card);border:1px solid var(--gold);border-radius:18px;box-shadow:var(--shadow)}
+.abar.on{display:flex}
+body.hasbar .stage{padding-bottom:170px}
+.abar button,.abar select{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-family:inherit;font-size:13px;padding:0 10px}
+.abar .play{width:46px;background:var(--primary);color:#fff;border:0;display:grid;place-items:center}
+.abar select{flex:1;min-width:0}
+.abar .pg{position:absolute;left:12px;right:12px;bottom:-2px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.abar .pg i{display:block;height:100%;width:0;background:var(--gold);float:right}
+.abar .dl{position:relative}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--primary2);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;display:none;z-index:40}
+
+.tpop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.tpop.on{display:flex}
+.tpop .c{background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--line);max-width:640px;width:100%;max-height:82vh;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.tpop .h{font-weight:700;color:var(--primary);font-size:15px;margin-bottom:6px}
+.tpop .q{font-family:'AmiriQuran',serif;font-size:22px;line-height:2.1;color:var(--ink);margin-bottom:8px}
+.tpop .t{overflow-y:auto;font-size:15px;line-height:2;color:var(--ink);white-space:pre-wrap;border-top:1px dashed var(--line);padding-top:8px}
+.tpop .btns{display:flex;gap:8px;margin-top:12px}
+</style></head><body>
+<div class="mtop"><a class="iconbtn" href="quran.html" data-ic="grid"></a><div class="ttl" id="ttl"></div><button class="iconbtn" id="fm">أ-</button><button class="iconbtn" id="fp">أ+</button></div>
+<div class="stage"><div class="page" id="page"><div class="phead"><span id="hs"></span><span id="hj"></span></div><div class="txt" id="txt"></div><div class="pfoot" id="pf"></div></div></div>
+<div class="bar"><button id="pv">›</button><span class="pn" id="pn"></span><input type="range" id="sl" min="1" max="604"><button id="nx">‹</button></div>
+<div class="abar" id="abar"><button class="play" id="aPlay"></button><button id="aStop"></button><select id="aRec"></select><button id="aSpd">1x</button><button id="aRep">×1</button><button class="dl" id="aDl"></button><div class="pg"><i id="aProg"></i></div></div>
+<div class="toast" id="toast"></div>
+<div class="tpop" id="tpop"><div class="c"><div class="h" id="tpH"></div><div class="q" id="tpQ"></div><div class="t" id="tpT"></div><div class="btns"><a class="btn ghost" id="tpOpen" href="#" style="flex:1;text-align:center;text-decoration:none">فتح صفحة التفسير</a><button class="btn" id="tpClose" style="flex:1">إغلاق</button></div></div></div>
+<script src="data/quran.js"></script><script src="js/store.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},P=Math.max(1,Math.min(604,parseInt(qs('p'))||(!qs('demo')&&qs('s')?(function(s){for(var i=0;i<QURAN_PAGES.length;i++)for(var j=0;j<QURAN_PAGES[i].length;j++)if(QURAN_PAGES[i][j][0]==s&&QURAN_PAGES[i][j][1]==1)return i+1;return 1})(+qs('s')):0)||parseInt(localStorage.getItem('islamic.lastPage'))||1));
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},1800)}
+var SEL=null;function render(){
+ var pg=QURAN_PAGES[P-1],h='',first=pg[0];
+ pg.forEach(function(a){
+  if(a[1]===1){var s=SURAHS[a[0]-1];h+='<div class="banner">سورة '+s[0]+'</div>';if(a[0]!==1&&a[0]!==9)h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'}
+  var wd=wordsOf(a[2]).map(function(w,i){return '<span class="w" data-i="'+(i+1)+'">'+w+'</span>'}).join(' ');h+='<span class="ay" data-s="'+a[0]+'" data-a="'+a[1]+'">'+wd+' <span class="end">\u06DD'+ar(a[1])+'</span></span> ';
+ });
+ $('txt').innerHTML=h;$('txt').style.fontSize=Settings.get('fontSize')+'px';
+ var last=pg[pg.length-1];
+ $('hs').textContent='سورة '+SURAHS[first[0]-1][0];$('hj').textContent='الجزء '+ar(first[3]);
+ $('ttl').textContent='صفحة '+ar(P);$('pn').textContent=ar(P);$('pf').textContent=ar(P);$('sl').value=P;
+ localStorage.setItem('islamic.lastPage',P);if(window.Store&&!qs('demo')){var rd=Store.raw('readpages_'+Store.day(),[]);if(rd.indexOf(P)<0){rd.push(P);Store.save('readpages_'+Store.day(),rd);Store.set('pages',rd.length)}}window.scrollTo(0,0);
+ var ays=document.querySelectorAll('.ay');for(var i=0;i<ays.length;i++)ays[i].onclick=function(ev){if(window.__lpF){window.__lpF=false;return}var s=document.querySelector('.ay.sel');if(s)s.classList.remove('sel');this.classList.add('sel');SEL={s:+this.dataset.s,a:+this.dataset.a};showBar();Bridge.send('ayah',{s:+this.dataset.s,a:+this.dataset.a});saveLast(+this.dataset.s,+this.dataset.a);if(!(ev&&ev.target&&ev.target.closest&&ev.target.closest('.w')))toast('سورة '+SURAHS[this.dataset.s-1][0]+' · آية '+ar(this.dataset.a)+' ')};
+}
+function go(n){P=Math.max(1,Math.min(604,n));history.replaceState(null,'','?p='+P);render()}
+$('nx').onclick=function(){go(P+1)};$('pv').onclick=function(){go(P-1)};
+$('sl').oninput=function(){go(parseInt(this.value))};
+function fs(d){var v=Math.max(20,Math.min(40,Settings.get('fontSize')+d));Settings.set('fontSize',v);$('txt').style.fontSize=v+'px'}
+$('fp').onclick=function(){fs(2)};$('fm').onclick=function(){fs(-2)};
+var x0=null,y0=null;document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?go(P+1):go(P-1)}},{passive:true});
+
+/* ---------- audio ---------- */
+var PAGE_OF={};QURAN_PAGES.forEach(function(pg,i){pg.forEach(function(a){PAGE_OF[a[0]+':'+a[1]]=i+1})});
+var rec=Settings.get('reciter')||7,spd=1,rep=1,repLeft=1,cur=null,loopH=null,lastV=0,lastW=0,mode='page',pageNo=0,wordH=null,loadedKey='';
+var SPDS=[1,0.75,1.25,1.5],REPS=[1,2,3,5,10];
+function $i(id){return document.getElementById(id)}
+function setIc(el,n){el.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="'+(n==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC_[n]+'</svg>'}
+var IC_={play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1.5"/>',download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+Object.keys(RECITERS).forEach(function(k){$i('aRec').insertAdjacentHTML('beforeend','<option value="'+k+'">'+recLabel(k)+'</option>')});$i('aRec').value=rec;
+setIc($i('aPlay'),'play');setIc($i('aStop'),'stop');
+function showBar(){$i('abar').className='abar on';document.body.classList.add('hasbar');updDl()}
+function updDl(){var n=(cur&&cur.s)||(SEL&&SEL.s)||QURAN_PAGES[P-1][0][0];setIc($i('aDl'),Quran.isDownloaded(rec,n)?'check':'download')}
+function verseAt(T,pos){var best=0;for(var v in T.verses){var o=T.verses[v];if(pos>=o.from&&pos<o.to)return +v;if(o.from<=pos&&+v>best)best=+v}return best}
+function clearHl(){var e=document.querySelectorAll('.w.hl,.ay.reading');for(var i=0;i<e.length;i++)e[i].classList.remove('hl','reading')}
+function hlWord(s,v,w){clearHl();var ay=document.querySelector('.ay[data-s="'+s+'"][data-a="'+v+'"]');if(!ay)return;ay.classList.add('reading');var el=ay.querySelector('.w[data-i="'+w+'"]');if(el){el.classList.add('hl')}}
+function saveLast(s,a){if(qs('demo'))return;var p=PAGE_OF[s+':'+a]||P;try{localStorage.setItem('islamic.last',JSON.stringify({s:s,a:a,p:p}))}catch(e){}}
+function flash(s,a){var ay=document.querySelector('.ay[data-s="'+s+'"][data-a="'+a+'"]');if(!ay)return;ay.classList.remove('flash');void ay.offsetWidth;ay.classList.add('flash');var r=ay.getBoundingClientRect();window.scrollTo(0,Math.max(0,window.pageYOffset+r.top-innerHeight/3));setTimeout(function(){ay.classList.remove('flash')},4600)}
+var scT=null;window.addEventListener('scroll',function(){if(cur||qs('demo'))return;clearTimeout(scT);scT=setTimeout(function(){var e=document.querySelectorAll('.ay');for(var i=0;i<e.length;i++){var r=e[i].getBoundingClientRect();if(r.bottom>120){saveLast(+e[i].dataset.s,+e[i].dataset.a);break}}},500)},{passive:true});
+function stopWordWatch(){clearInterval(wordH);wordH=null}
+function segFor(T,v,i,ay){var o=T.verses[v];if(!o||!o.segs.length)return null;var n=ay.querySelectorAll('.w').length,mx=0;o.segs.forEach(function(sg){if(sg[0]>mx)mx=sg[0]});var k=i;if(n&&mx&&n!==mx)k=Math.max(1,Math.min(mx,Math.round((i-1)*(mx-1)/Math.max(1,n-1))+1));var f=null;o.segs.forEach(function(sg){if(sg[0]===k)f=sg});return f}
+function playWord(el){var ay=el.closest('.ay'),s=+ay.dataset.s,v=+ay.dataset.a,i=+el.dataset.i;showBar();saveLast(s,v);
+ Quran.timing(rec,s,function(T){if(T.plain){toast('هذا القارئ بدون تظليل الكلمات');return}var o=T.verses[v];if(!o)return;var sg=segFor(T,v,i,ay),from=sg?sg[1]:o.from,to=sg?sg[2]:o.to;
+  mode='word';clearInterval(loopH);stopWordWatch();cur={s:s,T:T};clearHl();ay.classList.add('reading');el.classList.add('hl');
+  var key=rec+'_'+s,armed=false,t0=Date.now(),lim=(to-from)+2500;
+  function watch(){stopWordWatch();wordH=setInterval(function(){var p=Player.pos();if(p>=from-150&&p<to)armed=true;if((armed&&p>=to)||Date.now()-t0>lim+(loadedKey===key?0:12000)){Player.pause();stopWordWatch();setIc($i('aPlay'),'play');setTimeout(function(){el.classList.remove('hl')},250)}},30)}
+  if(loadedKey===key&&Player.dur()>0){Player.seek(from);if(!Player.playing())Player.resume();setIc($i('aPlay'),'pause');watch()}
+  else{loadedKey=key;Player.play(Quran.sourceFor(rec,s,T),spd,from,function(){setIc($i('aPlay'),'pause');t0=Date.now();watch()})}
+ },function(){toast('تعذر تحميل بيانات الصوت، تحقق من الإنترنت')})}
+$('txt').addEventListener('click',function(e){var w=e.target.closest('.w');if(w)playWord(w)});
+function endPage(){Player.stop();clearInterval(loopH);stopWordWatch();clearHl();cur=null;loadedKey='';setIc($i('aPlay'),'play');$i('aProg').style.width='0'}
+function startAudio(s,a){
+ showBar();$i('aPlay').disabled=true;
+ Quran.timing(rec,s,function(T){
+  cur={s:s,T:T};stopWordWatch();loadedKey=rec+'_'+s;var v=T.verses[a]||T.verses[1];repLeft=rep;lastV=0;saveLast(s,a);
+  Player.play(Quran.sourceFor(rec,s,T),spd,v.from,function(){setIc($i('aPlay'),'pause');$i('aPlay').disabled=false;startLoop()});
+  setTimeout(function(){$i('aPlay').disabled=false},4000);
+  updDl();
+ },function(){$i('aPlay').disabled=false;toast('تعذر تحميل بيانات الصوت، تحقق من الإنترنت')});
+}
+function startLoop(){clearInterval(loopH);loopH=setInterval(tickAudio,70)}
+function tickAudio(){
+ if(!cur||mode==='word')return;var pos=Player.pos(),T=cur.T,v=verseAt(T,pos);if(!v)return;var o=T.verses[v];
+ if(T.plain){var dp=Player.dur();$i('aProg').style.width=(dp>0?pos/dp*100:0)+'%';return}
+ if(mode==='page'&&pageNo&&Settings.get('contPlay')!==true){var pe=QURAN_PAGES[pageNo-1],le=pe[pe.length-1];if((PAGE_OF[cur.s+':'+v]||0)>pageNo||(le[0]===cur.s&&le[1]===v&&pos>=o.to-90&&!(rep>1&&repLeft>1))){endPage();return}}
+ /* repeat the ayah */
+ if(rep>1&&repLeft>1&&pos>=o.to-90){repLeft--;Player.seek(o.from);return}
+ if(v!==lastV){lastV=v;repLeft=rep;saveLast(cur.s,v);if(PAGE_OF[cur.s+':'+v]&&PAGE_OF[cur.s+':'+v]!==P){P=PAGE_OF[cur.s+':'+v];history.replaceState(null,'','?p='+P);render()}}
+ if(!o.segs.length){if(v!==lastW){lastW=v;clearHl();var a0=document.querySelector('.ay[data-s="'+cur.s+'"][data-a="'+v+'"]');if(a0){a0.classList.add('reading');var r0=a0.getBoundingClientRect();if(r0.top<110||r0.bottom>innerHeight-150)window.scrollBy(0,r0.top-innerHeight/3)}}var d0=Player.dur();$i('aProg').style.width=(d0>0?pos/d0*100:0)+'%';return}
+ var w=1;o.segs.forEach(function(sg){if(pos>=sg[1])w=sg[0]});
+ var ay=document.querySelector('.ay[data-s="'+cur.s+'"][data-a="'+v+'"]');
+ var n=ay?ay.querySelectorAll('.w').length:0,mx=0;o.segs.forEach(function(sg){if(sg[0]>mx)mx=sg[0]});
+ if(n&&mx&&n!==mx)w=Math.max(1,Math.min(n,Math.round((w-1)*(n-1)/Math.max(1,mx-1))+1));
+ if(w!==lastW||ay&&!ay.querySelector('.w.hl')){lastW=w;hlWord(cur.s,v,w);var h=ay&&ay.querySelector('.w.hl');if(h){var r=h.getBoundingClientRect();if(r.top<110||r.bottom>innerHeight-150)window.scrollBy(0,r.top-innerHeight/3)}}
+ var d=Player.dur();$i('aProg').style.width=(d>0?pos/d*100:0)+'%';
+}
+window.onAudioEnd=function(){clearInterval(loopH);clearHl();setIc($i('aPlay'),'play');
+ if(cur&&cur.s<114&&mode==='page'&&(Settings.get('contPlay')===true||(pageNo&&PAGE_OF[(cur.s+1)+':1']===pageNo))){startAudio(cur.s+1,1)}else{cur=null;loadedKey=''}};
+window.onAudioError=function(){toast('تعذر تشغيل الصوت');setIc($i('aPlay'),'play')};
+$i('aPlay').onclick=function(){
+ if(mode==='word'&&Player.playing()){Player.pause();stopWordWatch();setIc($i('aPlay'),'play');return}
+ if(cur&&mode==='page'&&(Player.playing())){Player.pause();setIc($i('aPlay'),'play');return}
+ if(cur&&mode==='page'&&Player.pos()>0&&Player.dur()>0&&!Player.playing()){Player.resume();setIc($i('aPlay'),'pause');startLoop();return}
+ var pg=QURAN_PAGES[P-1][0];var ok=SEL&&PAGE_OF[SEL.s+':'+SEL.a]===P;var s=ok?SEL.s:pg[0],a=ok?SEL.a:pg[1];mode='page';pageNo=P;stopWordWatch();startAudio(s,a)};
+$i('aStop').onclick=function(){stopWordWatch();loadedKey='';Player.stop();clearInterval(loopH);clearHl();cur=null;setIc($i('aPlay'),'play');$i('aProg').style.width='0';$i('abar').className='abar';document.body.classList.remove('hasbar')};
+$i('aRec').onchange=function(){rec=+this.value;Settings.set('reciter',rec);if(cur){var s=cur.s,v=lastV||1;startAudio(s,v)}updDl()};
+$i('aSpd').onclick=function(){var i=(SPDS.indexOf(spd)+1)%SPDS.length;spd=SPDS[i];this.textContent=spd+'x';Player.rate(spd);if(Player.nat&&Player.nat()&&cur){/* native: apply on next play */}};
+$i('aRep').onclick=function(){var i=(REPS.indexOf(rep)+1)%REPS.length;rep=REPS[i];repLeft=rep;this.textContent='×'+rep};
+$i('aDl').onclick=function(){var n=(cur&&cur.s)||(SEL&&SEL.s)||QURAN_PAGES[P-1][0][0];if(Quran.isDownloaded(rec,n)){toast('السورة محمّلة');return}downloadSurah(rec,n);toast('بدأ التحميل');}
+addDlListener(function(id,p,st){if(st==='done'||st==='error')updDl();if(st==='progress')toast('تحميل '+ar(p)+'٪')});
+/* demo mode for screenshots: ?demo=1&s=2&a=5 */
+if(qs('demo')){var DS=+qs('s')||2,DA=+qs('a')||5,t0=null;Player.play=function(src,sp,start,cb){t0=Date.now()-(start||0);cb&&cb()};Player.pos=function(){return t0===null?0:Date.now()-t0};Player.dur=function(){return 9e6};Player.playing=function(){return true};Player.stop=function(){};setTimeout(function(){startAudio(DS,DA)},300)}
+render();
+if(qs('f')&&qs('s')&&qs('a')&&!qs('demo')){var FS=+qs('s'),FA=+qs('a');setTimeout(function(){flash(FS,FA);saveLast(FS,FA)},250)}
+
+var TX2={};QURAN_PAGES.forEach(function(p){p.forEach(function(a){TX2[a[0]+':'+a[1]]=a[2]})});
+function openTf(s,a){
+ $('tpH').textContent='سورة '+SURAHS[s-1][0]+' · آية '+ar(a)+' · التفسير الميسّر';
+ $('tpQ').textContent=(TX2[s+':'+a]||'').replace(/\u06DD.*/,'');
+ var t=window.TAFSIR_MUYASSAR&&TAFSIR_MUYASSAR[s+':'+a];
+ if(!window.TAFSIR_MUYASSAR&&!window.__tfLoad){window.__tfLoad=1;var sc=document.createElement('script');sc.src='data/tafsir.js';sc.onload=function(){window.__tfLoad=2;openTf(s,a)};sc.onerror=function(){window.__tfLoad=3};document.head.appendChild(sc)}
+ $('tpT').textContent=t||(window.TAFSIR_MUYASSAR?'لا يوجد تفسير مدمج لهذه الآية':'جاري تحميل التفسير...');
+ $('tpOpen').href='tafsir.html?s='+s+'&a='+a;$('tpop').classList.add('on')}
+$('tpClose').onclick=function(){$('tpop').classList.remove('on')};
+$('tpop').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+if(qs('tf')){var _tfp=qs('tf').split(':');openTf(+_tfp[0],+_tfp[1])}
+var lpT=null,lpA=null;
+document.addEventListener('touchstart',function(e){var ay=e.target&&e.target.closest?e.target.closest('.ay'):null;lpA=ay;if(ay)lpT=setTimeout(function(){lpT=null;try{window.getSelection().removeAllRanges()}catch(e){}window.__lpF=true;openTf(+ay.dataset.s,+ay.dataset.a)},550)},{passive:true});
+document.addEventListener('touchmove',function(){if(lpT){clearTimeout(lpT);lpT=null}},{passive:true});
+document.addEventListener('touchend',function(){if(lpT){clearTimeout(lpT);lpT=null}},{passive:true});
+document.addEventListener('contextmenu',function(e){var ay=e.target&&e.target.closest?e.target.closest('.ay'):null;if(ay){e.preventDefault();openTf(+ay.dataset.s,+ay.dataset.a)}});
+</script><script src="js/tour.js"></script></body></html>

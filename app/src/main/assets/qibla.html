@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>القبلة</title><link rel="stylesheet" href="css/theme.css">
+<style>.dial{position:relative;width:280px;height:280px;margin:18px auto;border-radius:50%;border:3px solid var(--line);background:var(--card)}.rot{position:absolute;inset:0;transition:transform .2s linear}.rot i{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:700;color:var(--muted)}.k{position:absolute;top:0;left:50%;width:0;height:50%;transform-origin:bottom center}.k b{position:absolute;top:18px;left:-16px;width:32px;height:32px;border-radius:6px;background:#111;border:2px solid var(--gold)}.needle{position:absolute;left:50%;top:50%;width:6px;height:110px;margin:-110px 0 0 -3px;background:linear-gradient(var(--gold),transparent);border-radius:3px;transform-origin:bottom}.big{font-size:34px;font-weight:800;text-align:center}</style></head><body>
+<div class="topbar"><h1>اتجاه القبلة</h1></div><div class="wrap">
+<div class="dial"><div class="rot" id="rot"><i>N</i><div class="k" id="k"><b></b></div></div><div class="needle" id="nd"></div></div>
+<div class="big" id="br">--</div><p style="text-align:center;color:var(--muted)" id="ds">اضغط لتحديد موقعك</p>
+<p style="text-align:center"><button class="btn" id="go">تحديد الموقع وتشغيل البوصلة</button></p>
+<div class="card" style="font-size:13px;color:var(--muted)">عندما يطابق المؤشر الذهبي رمز الكعبة تكون متجهًا للقبلة. ابعد الهاتف عن المعادن والمغناطيس وحرّكه على شكل ٨ لمعايرة البوصلة. الزاوية محسوبة من الشمال الحقيقي، وبعض الأجهزة تعطي الشمال المغناطيسي فقد يختلف قليلًا.</div></div>
+<script src="js/common.js"></script><script src="js/store.js"></script><script src="js/prayer.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},K=[21.4225,39.8262],rad=Math.PI/180,bear=null,head=0;
+function calc(la,lo){var p1=la*rad,p2=K[0]*rad,dl=(K[1]-lo)*rad;var y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);bear=(Math.atan2(y,x)/rad+360)%360;
+ var a=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,d=6371*2*Math.asin(Math.sqrt(a));
+ $('br').textContent=ar(Math.round(bear))+'° من الشمال';$('ds').textContent='المسافة إلى الكعبة: '+ar(Math.round(d))+' كم';$('k').style.transform='rotate('+bear+'deg)';Settings.set('lat',la);Settings.set('lon',lo);upd()}
+function upd(){$('rot').style.transform='rotate('+(-head)+'deg)';if(bear!=null){var diff=Math.abs(((bear-head+540)%360)-180);$('nd').style.opacity=1;if(diff<4&&window.Native)Native.vibrate(30)}}
+window.setHeading=function(d){head=d;upd()};
+function orient(e){var h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h!=null)setHeading(h)}
+window.onLocation=function(la,lo){calc(la,lo)};window.onLocationError=function(c){$('ds').textContent=Loc.msg(c);if(c==='off')Loc.openSettings()};window.onLocationState=function(x){var m=Loc.st(x);if(m)$('ds').textContent=m};
+$('go').onclick=function(){if(window.Native){Native.requestLocation();Native.startCompass()}else{navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){calc(p.coords.latitude,p.coords.longitude)},window.onLocationError);window.addEventListener('deviceorientationabsolute',orient,true);window.addEventListener('deviceorientation',orient,true)}};
+var la=Settings.get('lat'),lo=Settings.get('lon');if(la!=null&&lo!=null&&la!=='')calc(+la,+lo);else if(qs('demo'))calc(30.0444,31.2357);
+mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

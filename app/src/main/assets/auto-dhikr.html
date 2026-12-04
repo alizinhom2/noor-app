@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الأذكار التلقائية</title>
+<link rel="stylesheet" href="css/theme.css"><style>.ph{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ph:last-child{border-bottom:0}.ph input{width:20px;height:20px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}select,input[type=time]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}</style></head><body>
+<div class="topbar"><a class="iconbtn" href="settings.html">›</a><h1>الأذكار التلقائية</h1></div>
+<div class="wrap">
+<div class="card"><h2>التشغيل</h2>
+ <div class="row"><div>نطق الأذكار تلقائيًا<div class="d">صوت مسجّل يُشغَّل كل فترة حتى والتطبيق مغلق</div></div><label class="switch"><input type="checkbox" id="on"><span></span></label></div>
+ <div class="row"><div>منبه عالي الموثوقية<div class="d">يعمل والشاشة مقفلة، ويُظهر أيقونة منبه في الشريط</div></div><label class="switch"><input type="checkbox" id="clk"><span></span></label></div>
+ <label class="f">كل كم دقيقة</label><select id="min"></select>
+ <label class="f">الترتيب</label><select id="rand"><option value="0">بالتتابع</option><option value="1">عشوائي</option></select>
+ <div class="sub" style="font-size:13px;color:var(--muted);margin:12px 0 4px">مستوى الصوت: <b id="vv"></b></div><input type="range" id="vol" min="10" max="100" step="5" style="width:100%">
+</div>
+<div class="card"><h2>الأذكار</h2><div id="ph"></div></div>
+<div class="card"><h2>ساعات الهدوء</h2>
+ <div class="row"><div>عدم التشغيل في هذه الفترة (مثل وقت النوم)</div><label class="switch"><input type="checkbox" id="qOn"><span></span></label></div>
+ <div class="g2"><div><label class="f">من</label><input type="time" id="qF"></div><div><label class="f">إلى</label><input type="time" id="qT"></div></div>
+</div>
+<div class="card"><button class="btn" id="tst" style="width:100%">جرّب الآن</button><p class="d" id="st" style="font-size:12px;color:var(--muted);margin:10px 0 0"></p></div>
+</div>
+<script src="js/common.js"></script><script src="js/store.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var PH=[[0,'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، ولا حول ولا قوة إلا بالله'],[1,'سبحان الله'],[2,'الحمد لله'],[3,'لا إله إلا الله'],[4,'الله أكبر'],[6,'لا حول ولا قوة إلا بالله'],[7,'سبحان الله وبحمده، سبحان الله العظيم'],[8,'اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد'],[14,'سبحان الله وبحمده'],[18,'حسبنا الله ونعم الوكيل'],[19,'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم'],[21,'سبوح قدوس رب الملائكة والروح'],[22,'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير'],[23,'أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه'],[24,'رضيت بالله ربا وبالإسلام دينا وبمحمد نبيا'],[25,'سبحان الله العظيم وبحمده'],[26,'يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين'],[28,'سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك'],[29,'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت وهو حي لا يموت، بيده الخير وهو على كل شيء قدير'],[30,'اللهم إني عبدك، ابن عبدك، ابن أمتك، أن تجعل القرآن ربيع قلبي ونور صدري وجلاء حزني وذهاب همي'],[31,'اللهم اكفني بحلالك عن حرامك وأغنني بفضلك عمن سواك'],[32,'سبحان الذي سخر لنا هذا وما كنا له مقرنين وإنا إلى ربنا لمنقلبون'],[34,'أستغفر الله العظيم وأتوب إليه']];
+var MINS=[1,5,10,15,20,30,45,60,120];
+var C=Store.raw('adhk',{clock:true,on:false,min:10,rand:false,vol:80,ids:[0],qOn:false,qFrom:1380,qTo:300});
+function withTexts(){var t={};PH.forEach(function(p){t[p[0]]=p[1].replace('','')});C.texts=t}
+(function(){var MIG={9:1,10:2,11:3,12:4,13:6,15:7,16:5,17:8,20:0};var n=[],ch=false;C.ids.forEach(function(i){if(MIG[i]!=null){i=MIG[i];ch=true}if(n.indexOf(i)<0)n.push(i);else ch=true});if(ch)C.ids=n;if(ch||!C.texts){withTexts();Store.save('adhk',C);if(window.Native&&Native.setAutoDhikr)Native.setAutoDhikr(JSON.stringify(C))}})();
+function tm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function pm(v){var a=(v||'0:0').split(':');return (+a[0])*60+(+a[1])}
+function save(){withTexts();Store.save('adhk',C);if(window.Native&&Native.setAutoDhikr)Native.setAutoDhikr(JSON.stringify(C));draw()}
+$('min').innerHTML=MINS.map(function(m){return '<option value="'+m+'">'+(m===1?'كل دقيقة (للتجربة)':m>=60?ar(m/60)+' ساعة':ar(m)+' دقيقة')+'</option>'}).join('');
+$('ph').innerHTML=PH.map(function(p){return '<label class="ph"><input type="checkbox" data-id="'+p[0]+'"><span>'+p[1]+'</span></label>'}).join('');
+$('on').checked=!!C.on;$('clk').checked=C.clock!==false;$('clk').onchange=function(){C.clock=this.checked;save()};$('min').value=C.min;$('rand').value=C.rand?'1':'0';$('vol').value=C.vol;$('vv').textContent=ar(C.vol)+'٪';$('qOn').checked=!!C.qOn;$('qF').value=tm(C.qFrom);$('qT').value=tm(C.qTo);
+Array.prototype.forEach.call(document.querySelectorAll('.ph input'),function(e){e.checked=C.ids.indexOf(+e.getAttribute('data-id'))>=0;e.onchange=function(){C.ids=Array.prototype.filter.call(document.querySelectorAll('.ph input'),function(x){return x.checked}).map(function(x){return +x.getAttribute('data-id')});if(!C.ids.length){C.ids=[0];this.checked=(+this.getAttribute('data-id')===0)}save()}});
+$('on').onchange=function(){C.on=this.checked;save()};$('min').onchange=function(){C.min=+this.value;save()};$('rand').onchange=function(){C.rand=this.value==='1';save()};
+$('vol').oninput=function(){C.vol=+this.value;$('vv').textContent=ar(C.vol)+'٪'};$('vol').onchange=save;
+$('qOn').onchange=function(){C.qOn=this.checked;save()};$('qF').onchange=function(){C.qFrom=pm(this.value);save()};$('qT').onchange=function(){C.qTo=pm(this.value);save()};
+$('tst').onclick=function(){if(!window.Native||!Native.testDhikr){alert('يعمل داخل التطبيق فقط');return}Native.testDhikr()};
+function draw(){var t='';if(!window.Native){t='يعمل داخل التطبيق فقط'}else if(C.on){try{var d=JSON.parse(Native.diag());t='الذكر القادم: '+(d.dhikr_next_at||'-')}catch(e){}}else t='متوقف';$('st').textContent=t}
+draw();setInterval(draw,3000);
+mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

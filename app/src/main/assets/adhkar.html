@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الأذكار</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+.zc{position:relative;display:block;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:12px;transition:.15s}
+.zc .tx{font-family:'AmiriQuran',serif;font-size:21px;line-height:2.1;text-align:justify;color:var(--ink)}
+.zc .ft{display:flex;align-items:center;gap:10px;margin-top:10px}
+.zc .cnt{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:conic-gradient(var(--gold) var(--p,0%),var(--primary) 0)}
+.zc .cnt span{width:44px;height:44px;border-radius:50%;background:var(--primary);display:grid;place-items:center}
+.zc.done{opacity:.55;border-color:var(--primary)}
+.zc.done .cnt{background:var(--primary)}
+.zc.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.zc .lbl{flex:1;color:var(--muted);font-size:12px}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;float:right;transition:width .3s}
+.cat{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;box-shadow:var(--shadow)}
+.cat .ic{width:44px;height:44px;border-radius:14px;background:var(--bg2);display:grid;place-items:center;color:var(--gold)}
+.cat .nm{flex:1;font-weight:700}.cat .sb{font-size:12px;color:var(--muted);font-weight:400}
+.dock{position:fixed;left:8px;right:8px;bottom:70px;z-index:26;background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:8px;display:flex;gap:6px;align-items:center;box-shadow:var(--shadow)}
+.dock .play{height:44px;flex:1;border:0;border-radius:12px;background:var(--primary);color:#fff;font-family:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end}.sheet.on{display:flex}.sheet>div{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px 30px}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" id="back" href="more.html" data-ic="close" style="display:none"></a><h1 id="ttl">الأذكار</h1></div>
+<div class="wrap" id="main"></div>
+<div class="dock" id="dock" style="display:none"><button class="play" id="aPlay"></button><button class="ib" id="aSet" data-ic="gear"></button></div>
+<div class="sheet" id="sheet"><div>
+ <h2 style="margin:0 0 6px;color:var(--primary)">إعدادات القراءة الصوتية</h2>
+ <label class="f">سرعة النطق: <b id="vSpd"></b></label><input type="range" id="rSpd" min="0.75" max="1.5" step="0.25" style="width:100%">
+ <label class="f">المدة بين الأذكار (ثانية): <b id="vGap"></b></label><input type="range" id="rGap" min="0" max="15" step="1" style="width:100%">
+ <label class="f">تكرار كل ذكر: <b id="vRep"></b></label><input type="range" id="rRep" min="1" max="5" step="1" style="width:100%">
+ <p><button class="btn" id="sClose">تم</button></p>
+</div></div>
+<script src="data/adhkar-data.js"></script><script src="data/adhkar-audio.js"></script><script src="data/adhkar-ids.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script><script src="js/store.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},N=window.Native;
+var GROUPS=[['morning','أذكار الصباح',1,'sunrise'],['evening','أذكار المساء',1,'sunset'],['sleep','أذكار النوم',2,'moon'],['wake','أذكار الاستيقاظ',3,'sun'],['afterprayer','أذكار بعد الصلاة',27,'hands']];
+var C={};ADHKAR.forEach(function(c){C[c.id]=c});
+function dayState(){return Store.raw('adhkar_'+Store.day(),{})}
+function saveState(s){Store.save('adhkar_'+Store.day(),s)}
+function remaining(key,cid,i){var s=dayState();return s[key]&&s[key][i]!==undefined?s[key][i]:C[cid].i[i][1]}
+function setRem(key,i,v){var s=dayState();s[key]=s[key]||{};s[key][i]=v;saveState(s)}
+function doneCount(key,cid){var c=C[cid],n=0;for(var i=0;i<c.i.length;i++)if(remaining(key,cid,i)<=0)n++;return n}
+function home(){
+ $('ttl').textContent='الأذكار';$('back').style.display='none';$('dock').style.display='none';
+ var h='<div class="card" style="padding:12px"><input type="text" id="q" placeholder="ابحث في الأذكار والأدعية (١٣٢ باباً)..."></div><div id="gl">';
+ GROUPS.forEach(function(g){var c=C[g[2]],d=doneCount(g[0],g[2]),pct=Math.round(d/c.i.length*100);h+='<a class="cat" href="?k='+g[0]+'&c='+g[2]+'"><span class="ic" data-ic="'+g[3]+'"></span><span class="nm">'+g[1]+'<div class="sb">'+ar(d)+' من '+ar(c.i.length)+(pct==100?' · تم اليوم':'')+'</div><div class="prog" style="margin:6px 0 0"><i style="width:'+pct+'%"></i></div></span></a>'});
+ h+='</div><h2 style="color:var(--primary);font-size:15px;margin:18px 4px 8px">كل الأبواب</h2><div id="all"></div></div>';
+ $('main').innerHTML=h;paintIcons();allList('');$('q').oninput=function(){allList(this.value)};
+}
+function norm(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+function allList(f){f=norm(f.trim());var h='';ADHKAR.forEach(function(c){if(f&&norm(c.n).indexOf(f)<0&&!c.i.some(function(x){return norm(x[0]).indexOf(f)>=0}))return;h+='<a class="cat" href="?k=cat'+c.id+'&c='+c.id+'"><span class="nm" style="font-weight:500">'+c.n+'<div class="sb">'+ar(c.i.length)+' ذكر</div></span></a>'});$('all').innerHTML=h||'<div class="soon">لا نتائج</div>'}
+var KEY,CID,cur=-1,auto=false,gapT=null,playsLeft=0;
+function session(k,c){
+ KEY=k;CID=+c;var cat=C[CID],g=GROUPS.filter(function(x){return x[0]===k})[0];
+ $('ttl').textContent=g?g[1]:cat.n;$('back').style.display='grid';$('back').href='adhkar.html';$('dock').style.display='flex';
+ var h='<div class="prog"><i id="pr"></i></div><div id="list">';
+ cat.i.forEach(function(it,i){h+='<div class="zc" id="z'+i+'" data-i="'+i+'" data-say-root><div class="tx spk-text">'+it[0]+'</div><div class="ft"><span class="lbl">'+(it[1]>1?'يُكرَّر '+ar(it[1])+' مرة':'مرة واحدة')+'</span><button class="ib" data-p="'+i+'" data-ic="play"></button><button class="ib" data-speak data-ic="sound"></button><div class="cnt" id="c'+i+'"><span id="n'+i+'"></span></div></div></div>'});
+ h+='</div><div style="height:130px"></div>';$('main').innerHTML=h;paintIcons();refresh();
+ document.querySelectorAll('.zc').forEach(function(z){z.onclick=function(e){if(e.target.closest('[data-p]'))return;tap(+this.dataset.i)}});
+ document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){auto=false;playItem(+this.dataset.p,1)}});
+ setPlayIc();
+}
+function refresh(){var cat=C[CID],d=0;cat.i.forEach(function(it,i){var r=remaining(KEY,CID,i),z=$('z'+i);if(!z)return;$('n'+i).textContent=r>0?ar(r):'✓'.replace('✓','');var cnt=$('c'+i);cnt.style.setProperty('--p',(1-r/it[1])*100+'%');z.className='zc'+(r<=0?' done':'')+(i===cur?' now':'');if(r<=0){$('n'+i).innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';d++}});
+ $('pr').style.width=(d/cat.i.length*100)+'%';
+ if(d===cat.i.length&&(KEY==='morning'||KEY==='evening'||KEY==='sleep'||KEY==='afterprayer'||KEY==='wake')){Store.set('adhkar_'+KEY,1)}}
+function tap(i){var r=remaining(KEY,CID,i);if(r<=0)return;setRem(KEY,i,r-1);if(window.Native&&r-1===0)Native.vibrate(40);refresh();if(r-1===0&&!auto){var nx=nextOpen(i);if(nx>=0)$('z'+nx).scrollIntoView({behavior:'smooth',block:'center'})}}
+function nextOpen(from){var n=C[CID].i.length;for(var k=1;k<=n;k++){var j=(from+k)%n;if(remaining(KEY,CID,j)>0)return j}return -1}
+
+var SET={spd:Settings.get('adhkarSpd')||1,gap:Settings.get('adhkarGap')===undefined?3:Settings.get('adhkarGap'),rep:Settings.get('adhkarRep')||1};
+function fileOf(i){return C[CID].i[i][2]}
+function src(i){var f=fileOf(i),rel='adhkar/'+f;return rel}
+function playItem(i,times){cur=i;playsLeft=times;refresh();var z=$('z'+i);z&&z.scrollIntoView({behavior:'smooth',block:'center'});Player.play(src(i),SET.spd,0);setPlayIc(true)}
+window.onAudioEnd=function(){
+ if(cur<0)return;var r=remaining(KEY,CID,cur);if(r>0)setRem(KEY,cur,r-1);refresh();
+ if(!auto){cur=-1;setPlayIc(false);refresh();return}
+ playsLeft--;
+ if(playsLeft>0&&remaining(KEY,CID,cur)>0){gapT=setTimeout(function(){Player.play(src(cur),SET.spd,0)},SET.gap*1000);return}
+ var n=nextOpen(cur);
+ if(n<0||n<=cur&&remaining(KEY,CID,cur)<=0&&nextOpen(-1)<0){auto=false;cur=-1;setPlayIc(false);refresh();return}
+ gapT=setTimeout(function(){playItem(n,Math.min(SET.rep,Math.max(1,remaining(KEY,CID,n))))},SET.gap*1000)};
+window.onAudioError=function(){auto=false;setPlayIc(false);if(N)N.toast('تعذر تشغيل الصوت، تحقق من الاتصال أو حمّل الأذكار')};
+function setPlayIc(on){$('aPlay').innerHTML=(on?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4v16M16 4v16"/></svg> إيقاف':'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg> تشغيل تلقائي')}
+$('aPlay').onclick=function(){if(auto||cur>=0){auto=false;cur=-1;clearTimeout(gapT);Player.stop();setPlayIc(false);refresh();return}
+ var s=nextOpen(-1);if(s<0){if(N)N.toast('اكتملت أذكار اليوم');return}auto=true;playItem(s,Math.min(SET.rep,Math.max(1,remaining(KEY,CID,s))))};
+$('aSet').onclick=function(){$('sheet').className='sheet on';$('rSpd').value=SET.spd;$('rGap').value=SET.gap;$('rRep').value=SET.rep;upd()};
+function upd(){$('vSpd').textContent=SET.spd+'x';$('vGap').textContent=ar(SET.gap);$('vRep').textContent=ar(SET.rep)}
+$('rSpd').oninput=function(){SET.spd=+this.value;Settings.set('adhkarSpd',SET.spd);upd()};$('rGap').oninput=function(){SET.gap=+this.value;Settings.set('adhkarGap',SET.gap);upd()};$('rRep').oninput=function(){SET.rep=+this.value;Settings.set('adhkarRep',SET.rep);upd()};
+$('sClose').onclick=function(){$('sheet').className='sheet'};
+var K=qs('k'),CC=qs('c');if(K&&CC){session(K,CC);if((qs('auto')==='1'||Settings.get('adhkarAuto')!==false&&qs('auto')!=='0')&&Settings.get('adhkarAuto')!==false){setTimeout(function(){if(!auto&&cur<0)$('aPlay').click()},700)}}else home();
+mountNav('adhkar');
+</script><script src="js/tour.js"></script></body></html>

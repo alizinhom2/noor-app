@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إبقاء التطبيق شغّالًا</title>
+<link rel="stylesheet" href="css/theme.css"><style>ol{padding:0 20px 0 0;margin:6px 0;line-height:1.9;font-size:14px}.ok{color:#1e8e4e}.bad{color:#c0392b}h3{color:var(--primary);margin:12px 0 2px;font-size:15px}</style></head><body>
+<div class="topbar"><a class="iconbtn" href="settings.html">›</a><h1>إبقاء التطبيق شغّالًا</h1></div>
+<div class="wrap">
+<div class="card"><h2>الحالة الآن</h2><div id="st"></div></div>
+<div class="card"><h2>خطوات عامة لأي هاتف</h2>
+<p class="d" style="font-size:12px;color:var(--muted)">تختلف أسماء البنود حسب نوع الهاتف وإصدار النظام. إن لم تجد البند، ابحث عن اسمه في بحث الإعدادات.</p>
+<ol>
+<li>استثناء البطارية (اجعل التطبيق «بدون قيود»): <button class="btn ghost" id="b1">اضغط هنا</button></li>
+<li>التشغيل التلقائي: <button class="btn ghost" id="b2">محاولة فتحها</button></li>
+<li>من إعدادات التطبيق فعّل «السماح بالنشاط في الخلفية»: <button class="btn ghost" id="b3">فتح معلومات التطبيق</button></li>
+<li>المنبهات الدقيقة والإشعارات: <button class="btn ghost" id="b4">المنبهات</button> <button class="btn ghost" id="b5">الإشعارات</button></li>
+<li>افتح قائمة التطبيقات الأخيرة، واضغط مطولًا على بطاقة «نور» أو على أيقونة القفل، واختر «قفل» حتى لا يوقفه مسح الذاكرة.</li>
+</ol></div>
+<div class="card"><h2>حسب نوع الهاتف</h2>
+<h3>شاومي وريدمي وبوكو (MIUI / HyperOS)</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">الأمان (Security) ← التشغيل التلقائي ← فعّل «نور». ثم إعدادات التطبيق ← توفير البطارية ← «بدون قيود».</p>
+<h3>هواوي وهونر</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">الإعدادات ← التطبيقات ← إطلاق التطبيقات ← أوقف الإدارة التلقائية لـ«نور» وفعّل التشغيل التلقائي والعمل في الخلفية يدويًا.</p>
+<h3>سامسونج</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">الإعدادات ← العناية بالبطارية والجهاز ← البطارية ← حدود الاستخدام في الخلفية ← أضف «نور» إلى «التطبيقات التي لا تدخل في وضع السكون أبدًا».</p>
+<h3>أوبو وريلمي وون بلس</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">الإعدادات ← البطارية ← إدارة التشغيل التلقائي ← فعّل «نور». ومن مدير الهاتف (Phone Manager) فعّل بدء التشغيل التلقائي.</p>
+<h3>فيفو</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">i Manager ← إدارة التطبيقات ← التشغيل التلقائي ← فعّل «نور». ومن البطارية فعّل «السماح بالعمل في الخلفية».</p>
+<h3>إنفينيكس وتكنو وايتل (XOS / HiOS)</h3>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">تطبيق Phone Master (وفي بعض الأجهزة XManager) ← إدارة التشغيل التلقائي ← فعّل «نور». وفي الإصدارات الأحدث: قائمة Phone Master ← الإعدادات ← التطبيقات المحمية، وأضف «نور». <button class="btn ghost" id="b6">فتح Phone Master</button></p>
+<p style="font-size:14px;line-height:1.9;margin:4px 0">ومن الإعدادات ← Battery Lab ← إعدادات توفير البطارية: أوقف «إدارة توفير الطاقة للتطبيقات»، وأوقف «حجب الإشعارات عند إطفاء الشاشة» إن وُجدت. <button class="btn ghost" id="b7">موفّر البطارية</button> <button class="btn ghost" id="b8">تحسين البطارية</button></p>
+<p style="font-size:13px;line-height:1.9;margin:4px 0;color:var(--muted)">تجنّب أزرار «مسح الكل» و«تنظيف» و«Power Boost» في تطبيقات إدارة الهاتف، فهي توقف التطبيقات في الخلفية.</p></div>
+<div class="card"><h2>ملاحظة مهمة</h2>
+<p style="font-size:14px;line-height:1.9;margin:6px 0">إذا مسحت التطبيق من قائمة الأخيرة وهو غير مقفول، قد يوقفه النظام إيقافًا كاملًا ويحذف منبهاته، ولا يستطيع أي تطبيق تجاوز ذلك. الحل هو القفل في الأخيرة مع التشغيل التلقائي واستثناء البطارية. ولأن شركات الهواتف تغيّر هذه القوائم، لا يوجد ضمان كامل؛ يكفي فتح التطبيق مرة واحدة بعد أي إيقاف ليعيد جدولة الأذان تلقائيًا.</p></div>
+</div>
+<script src="js/common.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function need(f){return function(){if(!window.Native){alert('يعمل داخل التطبيق فقط');return}f(window.Native)}}
+$('b1').onclick=need(function(n){n.openPermission('battery')});$('b2').onclick=need(function(n){Native.toast(String(n.openSystemPage('autostart')))});$('b3').onclick=need(function(n){n.openAppSettings()});$('b6').onclick=need(function(n){Native.toast(String(n.openSystemPage('phonemaster')))});$('b7').onclick=need(function(n){Native.toast(String(n.openSystemPage('batterysaver')))});$('b8').onclick=need(function(n){Native.toast(String(n.openSystemPage('batteryopt')))});$('b4').onclick=need(function(n){n.openPermission('exact')});$('b5').onclick=need(function(n){n.openPermission('notif')});
+function row(l,ok){return '<div class="row"><div>'+l+'</div><b class="'+(ok?'ok':'bad')+'">'+(ok?'✓ مفعّل':'✗ غير مفعّل')+'</b></div>'}
+function draw(){var n=window.Native;if(!n||!n.permStatus){$('st').innerHTML='<div class="d">يعمل داخل التطبيق فقط</div>';return}var p={};try{p=JSON.parse(n.permStatus())}catch(e){}
+ $('st').innerHTML=row('استثناء البطارية',!!p.battery)+row('المنبهات الدقيقة',!!p.exact)+row('الإشعارات',!!p.notif)+row('العرض فوق التطبيقات الأخرى',!!p.overlay)+(p.lateSec?'<div class="row"><div>آخر تأخر للمنبه</div><b class="bad">'+p.lateSec+' ثانية</b></div>':'')}
+draw();setInterval(draw,2500);
+</script><script src="js/tour.js"></script></body></html>

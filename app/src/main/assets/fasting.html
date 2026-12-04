@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>أوقات الصيام والأيام البيض</title><link rel="stylesheet" href="css/theme.css">
+<style>.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.row b{color:var(--gold)}.big{font-size:26px;text-align:center;font-weight:800;color:var(--primary)}input[type=number]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:4px 0 10px}label{font-size:14px;color:var(--muted)}.nm{display:inline-block;margin:4px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-family:AmiriQuran,serif;font-size:22px}</style></head><body>
+<div class="topbar"><h1>أوقات الصيام والأيام البيض</h1></div><div class="wrap" id="main"></div>
+<script src="js/common.js"></script><script src="js/store.js"></script>
+<script>var $=function(i){return document.getElementById(i)};
+
+var F=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});
+var MN=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+var ADJ=0;try{ADJ=parseInt(localStorage.getItem('noor.hijriAdj')||'0')||0}catch(e){}
+function hj(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+ADJ,12);var p={};F.formatToParts(x).forEach(function(q){p[q.type]=+q.value});return{d:p.day,m:p.month,y:p.year}}
+var AD=new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long"}),AS=new Intl.DateTimeFormat("ar-EG",{weekday:"short",day:"numeric",month:"short"});
+function why(d){var h=hj(d),w=d.getDay(),r=[];
+ if(h.m===9)r.push("رمضان (فرض)");
+ else{if(h.d>=13&&h.d<=15)r.push("من الأيام البيض");
+  if(h.m===1&&h.d===10)r.push("يوم عاشوراء");if(h.m===1&&h.d===9)r.push("تاسوعاء");
+  if(h.m===12&&h.d===9)r.push("يوم عرفة (لغير الحاج)");
+  if(h.m===10&&h.d===1)r.push("عيد الفطر: لا يصام");if(h.m===12&&h.d===10)r.push("عيد الأضحى: لا يصام");
+  if(h.m===12&&h.d>=11&&h.d<=13)r.push("أيام التشريق: لا يصام");
+  if(h.m===10&&h.d>=2)r.push("متاح صيام ست من شوال");
+  if(h.m===12&&h.d<=9)r.push("من أيام العشر من ذي الحجة");
+  if(w===1||w===4)r.push(w===1?"الاثنين":"الخميس")}
+ return r}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
+var t=new Date(),h=hj(t);
+var out='<div class="card"><div class="big">'+ar(h.d)+' '+MN[h.m-1]+' '+ar(h.y)+' هـ</div><p style="text-align:center;color:var(--muted)">'+AD.format(t)+'</p>';
+var r=why(t);out+='<p style="text-align:center">'+(r.length?'اليوم: '+r.join(' · '):'لا صيام مسنون محدد اليوم')+'</p>';
+/* next white days */
+var nw=null,k;for(k=0;k<=45;k++){var dd=addDays(t,k);if(hj(dd).d===13&&hj(dd).m!==9){nw=dd;break}}
+var inw=hj(t).d>=13&&hj(t).d<=15&&hj(t).m!==9;
+if(nw&&!inw){var dn=Math.round((nw-new Date(t.getFullYear(),t.getMonth(),t.getDate(),12))/864e5);out+='<p style="text-align:center;color:var(--primary)">الأيام البيض القادمة بعد '+ar(dn)+' يوم: '+AS.format(nw)+' - '+AS.format(addDays(nw,2))+'</p>'}
+out+='</div><div class="card"><h2>القادم</h2>';
+var rows=[],seenW={};
+for(var i=1;i<=240;i++){var d=addDays(t,i),hh=hj(d),w=d.getDay();var lab=null;
+ if(hh.m===9&&hh.d===1)lab='أول رمضان (تقريبي)';
+ else if(hh.m===9&&hh.d===27)lab='ليلة القدر المرجّحة (٢٧ رمضان)';
+ else if(hh.m===1&&hh.d===9)lab='تاسوعاء';else if(hh.m===1&&hh.d===10)lab='يوم عاشوراء';
+ else if(hh.m===12&&hh.d===9)lab='يوم عرفة';
+ else if(hh.m===10&&hh.d===2)lab='بداية صيام ست شوال';
+ else if(hh.m===8&&hh.d===15)lab='ليلة النصف من شعبان';
+ if(hh.d===13&&hh.m!==9&&hh.m!==12){var key=hh.y+'-'+hh.m;if(!seenW[key]){seenW[key]=1;rows.push([d,'الأيام البيض ('+MN[hh.m-1]+'): '+AS.format(d)+' إلى '+AS.format(addDays(d,2))])}}
+ if(hh.d===13&&hh.m===12){rows.push([d,'الأيام البيض ذو الحجة: يُترك ١٣ (أيام التشريق)، تصام ١٤ و١٥ إن شئت'])}
+ if(lab)rows.push([d,AD.format(d)+' · '+lab])}
+rows.sort(function(a,b){return a[0]-b[0]});
+rows=rows.filter(function(x,i){return i<14});
+rows.forEach(function(x){out+='<div class="row"><span>'+(x[1].indexOf('الأيام البيض')===0?x[1]:x[1].split(' · ')[0])+'</span><b>'+(x[1].indexOf('الأيام البيض')===0?'':x[1].split(' · ')[1])+'</b></div>'});
+var mt=[],j=1;while(mt.length<4&&j<30){var d=addDays(t,j++);if(why(d).indexOf("رمضان (فرض)")<0&&(d.getDay()===1||d.getDay()===4)&&hj(d).d!==13)mt.push(AS.format(d))}
+out+='<div class="row"><span>الاثنين والخميس القادمان</span><b>'+mt.join(' · ')+'</b></div></div>';
+out+='<div class="card"><h2>ضبط التاريخ الهجري</h2><p style="font-size:13px;color:var(--muted)">التاريخ محسوب بتقويم أم القرى. في مصر قد يتأخر الشهر يومًا عن هذا التقويم حسب رؤية دار الإفتاء. اضبط الفرق ليطابق تاريخ بلدك.</p><div style="display:flex;gap:8px;align-items:center;justify-content:center"><button class="btn ghost" id="am">-١</button><b id="av" style="min-width:90px;text-align:center"></b><button class="btn ghost" id="ap">+١</button></div></div>';
+out+='<div class="card" style="font-size:13px;color:var(--muted)">الأيام البيض هي ١٣ و١٤ و١٥ من كل شهر هجري. تُحسب هنا تلقائيًا لكل شهر من التقويم الهجري، وتحدّث نفسها كل يوم. تاريخ رمضان والأعياد تقريبي لحين رؤية الهلال.</div>';
+$("main").innerHTML=out;
+function av(){$("av").textContent=ADJ===0?"بدون فرق":(ADJ>0?"+":"")+ar(ADJ)+" يوم"}av();
+function chg(n){ADJ=Math.max(-2,Math.min(2,ADJ+n));try{localStorage.setItem('noor.hijriAdj',String(ADJ))}catch(e){}location.reload()}
+$("am").onclick=function(){chg(-1)};$("ap").onclick=function(){chg(1)};
+mountNav("more");</script><script src="js/tour.js"></script></body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>التشخيص</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.box{font-size:12.5px;line-height:1.8;word-break:break-word}
+.row{padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row b{display:block;color:var(--primary);font-size:13px}
+.row span{color:var(--muted);white-space:pre-wrap}
+.btns{display:flex;gap:8px;margin-bottom:12px}
+.btns button{flex:1;padding:11px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--primary);font:inherit;font-size:14px}
+pre.log{white-space:pre-wrap;font-size:11.5px;color:var(--muted);line-height:1.7;margin:0}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>التشخيص</h1></div>
+<div class="wrap">
+<div class="card" id="bv" style="font-size:13.5px;line-height:1.9"></div>
+<div class="card"><div class="btns"><button id="rf">تحديث</button><button id="cp">نسخ الكل</button></div><div class="box" id="out">جاري القراءة...</div></div>
+<div class="card"><h2 style="margin:0 0 6px;font-size:15px">المسابقات والتحديات (contests.json)</h2>
+<div class="box" id="cdOut" style="margin-bottom:8px">جاري القراءة...</div>
+<div class="btns" style="margin:0"><button id="cck">فحص contests.json الآن</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.8" id="cInfo"></div></div>
+<div class="card"><h2 style="margin:0 0 6px;font-size:15px">اختبار الأذان</h2>
+<div class="btns" style="margin:0 0 8px"><button id="ta">تشغيل الأذان الآن</button><button id="ts">إيقاف</button></div>
+<div class="btns" style="margin:0 0 8px"><button id="uc">فحص التحديث الآن</button></div>
+<div class="btns" style="margin:0 0 8px"><button id="mc">فحص رسائل المطور الآن</button></div>
+<div style="font-size:12px;color:var(--muted);line-height:1.8" id="tinfo"></div></div>
+<div class="card"><h2 style="margin:0 0 6px;font-size:15px">آخر الأحداث</h2><pre class="log" id="lg"></pre></div>
+<div class="card" style="font-size:12px;color:var(--muted);line-height:1.9">هذه الصفحة تعرض حالة الأذان والإشعارات والصوت كما يسجلها التطبيق. أرسل صورة منها عند حدوث مشكلة.</div>
+</div>
+<script src="js/common.js"></script><script src="js/store.js"></script><script src="js/contests.js"></script><script>
+var JSB='b58';
+var PRI=['build','msg_alarm','msg_check','adhan_sync','adhan_src','player','service','notifications','alarm_volume','media_volume','foreground','file','file_state','seq','pre_voice','dhikr','dhikr_file','dhikr_alarm','error','screen','asset_mode','fallback_sound','test_adhkar'];
+var LBL={manifest_receiver:'مستقبل الأذان',manifest_service:'خدمة الأذان',manifest_activity:'شاشة الأذان',manifest_prayer_service:'خدمة المواقيت',manifest_dhikr_service:'خدمة الأذكار',manifest_download_service:'خدمة التنزيل',perm_foreground_service:'إذن الخدمة الأمامية',perm_media_playback:'إذن تشغيل الوسائط',perm_special_use:'إذن الاستخدام الخاص',perm_data_sync:'إذن مزامنة البيانات',perm_post_notifications:'إذن الإشعارات',perm_exact_alarm:'إذن المنبه الدقيق',android_sdk:'إصدار أندرويد',overlay_allowed:'الظهور فوق التطبيقات',battery_unrestricted:'البطارية غير مقيّدة',perm_ignore_battery:'إذن تجاهل توفير البطارية',dhikr_next_at:'الذكر التلقائي القادم',exact_alarms:'المنبهات الدقيقة',alarm_type:'نوع المنبه',last_alarm_set:'آخر منبه مضبوط',test_now:'تجربة الآن',test_scheduled:'تجربة مجدولة',notified:'الإشعار',alarm_volume:'صوت المنبه',adhan_sync:'حالة مزامنة نص الأذان',adhan_src:'ملف الأذان ومدة تشغيله',player:'المشغل',service:'الخدمة',notifications:'الإشعارات',alarm_volume:'صوت المنبه',media_volume:'صوت الوسائط',foreground:'الخدمة الأمامية',file:'ملف الصوت',file_state:'حالة الملف',seq:'مقاطع التسلسل',pre_voice:'التنبيه الصوتي',dhikr:'الذكر التلقائي',dhikr_file:'ملف الذكر',dhikr_alarm:'منبه الذكر',error:'خطأ',screen:'الشاشة',asset_mode:'طريقة القراءة',fallback_sound:'الصوت البديل',test_adhkar:'تجربة الأذكار',msg_alarm:'منبه فحص الرسائل',msg_check:'فحص رسائل المطور'};
+function draw(){
+ if(!window.Native){document.getElementById('out').textContent='تعمل هذه الصفحة داخل التطبيق فقط';return}
+ var d={};try{d=JSON.parse(Native.diag())}catch(e){document.getElementById('out').textContent='تعذر قراءة الحالة';return}
+ var jb='';
+ try{jb=(window.Native&&Native.buildTag)?String(Native.buildTag()||''):String(d.build||'')}catch(e){jb=''}
+ var v=document.getElementById('bv');
+ if(!jb){
+  v.innerHTML='<b style="color:#a33">الجافا: لا توجد علامة إصدار</b><br><span style="color:var(--muted)">الجافا في التطبيق قديمة (الصفحات هي '+JSB+'). شغّل «تشغيل الأذان الآن» ثم اضغط «تحديث»: إن ظهر رقم فالجافا الجديدة وصلت، وإن بقي هذا السطر فملفات الجافا لم تُبنَ.</span>';
+ }else if(jb!==JSB){
+  v.innerHTML='<b style="color:#a33">الجافا: '+jb+' — والصفحات: '+JSB+'</b><br><span style="color:var(--muted)">ملفات الجافا في المشروع لم تُحدَّث إلى '+JSB+'.</span>';
+ }else{
+  v.innerHTML='<b style="color:#1f7a3d">الجافا: '+jb+' ✔</b> <span style="color:var(--muted)">— والصفحات: '+JSB+'</span>';
+ }
+ var keys=Object.keys(d).filter(function(k){return k!=='log'}).sort(function(a,b){
+  var ia=PRI.indexOf(a),ib=PRI.indexOf(b);if(ia<0)ia=99;if(ib<0)ib=99;return ia-ib||a.localeCompare(b)});
+ var h='';
+ keys.forEach(function(k){h+='<div class="row"><b>'+(LBL[k]||k)+'</b><span>'+String(d[k]).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></div>'});
+ document.getElementById('out').innerHTML=h||'لا توجد بيانات بعد';
+ document.getElementById('lg').textContent=d.log||'-';
+ window.__all=JSON.stringify(d,null,1);
+}
+document.getElementById('rf').onclick=draw;
+document.getElementById('cp').onclick=function(){
+ var t=window.__all||'';var b=this;
+ function ok(){b.textContent='تم النسخ ✓';setTimeout(function(){b.textContent='نسخ الكل'},1500)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
+ function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
+};
+var _mz='';
+try{_mz=(window.Settings&&Settings.get('muezzin'))||'imadi'}catch(e){_mz='imadi'}
+var _tf='adhan/'+_mz+'.mp3';
+document.getElementById('tinfo').textContent='يجرّب الملف: '+_tf+' — نفس مسار أذان المواقيت بالضبط.';
+document.getElementById('ta').onclick=function(){
+ if(!window.Native||!Native.testNow){document.getElementById('tinfo').textContent='هذه الصفحة تعمل داخل التطبيق فقط';return}
+ var b=this;b.textContent='جارٍ التشغيل...';
+ try{Native.testNow(_tf,1,'sound')}catch(e){}
+ setTimeout(function(){b.textContent='تشغيل الأذان الآن';draw()},2500);
+};
+document.getElementById('uc').onclick=function(){
+ var b=this;b.textContent='جارٍ الفحص...';
+ try{NoorUpdate.check(function(d){b.textContent=d?('يوجد تحديث build '+d.build):'لا يوجد تحديث';setTimeout(draw,900)},true)}catch(e){b.textContent='فحص التحديث غير متاح'}
+};
+document.getElementById('mc').onclick=function(){
+ var b=this;b.textContent='جارٍ الفحص...';
+ try{if(window.Native&&Native.msgCheckNow){Native.msgCheckNow()}else{b.textContent='فحص الرسائل غير متاح'}}catch(e){b.textContent='فحص الرسائل غير متاح'}
+ setTimeout(function(){b.textContent='فحص رسائل المطور الآن';draw()},3500);
+};
+document.getElementById('ts').onclick=function(){
+ if(window.Native&&Native.stopAdhan){try{Native.stopAdhan()}catch(e){}}
+ else{document.getElementById('tinfo').textContent='أوقف الأذان من زر «إيقاف» في الإشعار.'}
+ setTimeout(draw,1200);
+};
+function cdraw(){
+ var Q=window.Contests,o=document.getElementById('cdOut');
+ if(!Q||!Q.syncInfo){o.textContent='ملف المسابقات غير محمّل في هذه الصفحة';return}
+ var i=Q.syncInfo()||{},m=Q.ageMin(),L=[];
+ L.push('الرابط: '+(i.url||'https://raw.githubusercontent.com/alizinhom2/noor-updates/main/contests.json'));
+ L.push('آخر محاولة: '+(i.ts?new Date(i.ts).toLocaleString('ar-EG'):'لا يوجد'));
+ if(!i.ts)L.push('الحالة: —');
+ else if(i.state==='pending')L.push('الحالة: جارٍ التحميل');
+ else if(i.ok)L.push('الحالة: نجحت (HTTP '+(i.status||200)+')'+(i.bytes?'  •  '+Math.round(i.bytes/1024)+' كيلوبايت':''));
+ else L.push('الحالة: فشلت'+(i.status?' (HTTP '+i.status+')':'')+(i.err?'  •  '+i.err:''));
+ L.push('نتيجة آخر تحميل: '+(i.nc||0)+' مسابقة، '+(i.nch||0)+' تحديًا');
+ L.push('عمر التحديث: '+(m<0?'—':(m===0?'أقل من دقيقة':m+' دقيقة')));
+ var c={};try{c=JSON.parse(localStorage.getItem('noor.devContests')||'{}')}catch(e){}
+ L.push('المخزّن في التطبيق الآن: '+((c.contests||[]).length)+' مسابقة، '+((c.challenges||[]).length)+' تحديًا');
+ o.textContent=L.join('\n');
+}
+document.getElementById('cck').onclick=function(){
+ var b=this,Q=window.Contests,t=document.getElementById('cInfo');
+ if(!Q||!Q.checkNow){t.textContent='غير متاح';return}
+ b.textContent='جارٍ الفحص...';t.textContent='';
+ Q.checkNow(function(o){
+  b.textContent='فحص contests.json الآن';
+  t.textContent=o.ok?('نجح: HTTP '+o.status+'  •  '+o.nc+' مسابقة، '+o.nch+' تحديًا  •  '+Math.round((o.bytes||0)/1024)+' كيلوبايت  •  '+o.ms+' مللي')
+   :('فشل: '+(o.status?('HTTP '+o.status):'لا اتصال')+'  •  '+(o.err||'')+'  •  '+o.ms+' مللي');
+  cdraw();
+ },true);
+};
+cdraw();draw();mountNav('more');
+</script></body></html>

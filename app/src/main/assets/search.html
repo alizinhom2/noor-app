@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>البحث عن آية</title><link rel="stylesheet" href="css/theme.css">
+<style>.sb{display:flex;gap:8px}.sb input{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}.mic{width:54px;border-radius:14px;border:0;background:var(--primary);color:#fff;display:grid;place-items:center}.mic.on{background:#c0392b;animation:p 1s infinite}@keyframes p{50%{opacity:.5}}.r{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}.r .q{font-family:'AmiriQuran',serif;font-size:22px;line-height:2.1;color:var(--ink)}.r .m{font-size:12px;color:var(--gold)}mark{background:rgba(180,138,60,.35);color:inherit;border-radius:4px}</style></head><body>
+<div class="topbar"><h1>البحث عن آية</h1></div><div class="wrap">
+<div class="sb"><input type="text" id="q" placeholder="اكتب جزءًا من الآية أو انطقه..."><button class="mic" id="mic" data-ic="mic"></button></div>
+<p id="st" style="color:var(--muted);font-size:13px"></p>
+<div id="res"></div></div>
+<script src="data/quran.js"></script><script src="js/common.js"></script><script src="js/store.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function A(s){return s.replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g,'').replace(/\u0670/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}
+function B(s){return s.replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g,'').replace(/\u0670/g,'ا').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}
+var DB=[];QURAN_PAGES.forEach(function(pg,pi){pg.forEach(function(a){DB.push({s:a[0],a:a[1],t:a[2],p:pi+1,na:A(a[2]),nb:B(a[2])})})});
+function search(raw){var q=A(raw.trim()).replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim();if(!q){$('res').innerHTML='';$('st').textContent='';return}
+ var ws=q.split(' ').filter(Boolean),out=[];
+ DB.forEach(function(d){var sc=0;if(d.na.indexOf(q)>=0||d.nb.indexOf(q)>=0)sc=100+ws.length;else{var all=ws.every(function(w){return d.na.indexOf(w)>=0||d.nb.indexOf(w)>=0});if(all)sc=50+ws.length;else{var hit=ws.filter(function(w){var st=w.length>3?w.slice(0,w.length>4?4:3):w;return d.na.indexOf(st)>=0||d.nb.indexOf(st)>=0}).length;if(hit===ws.length&&ws.length>1)sc=20}}
+  if(sc)out.push([sc,d])});
+ out.sort(function(a,b){return b[0]-a[0]});$('st').textContent=out.length?('النتائج: '+ar(Math.min(out.length,40))+(out.length>40?' من '+ar(out.length):'')):'لا نتائج، جرّب كلمات أخرى';
+ $('res').innerHTML=out.slice(0,40).map(function(x){var d=x[1];return '<a class="r" href="mushaf.html?p='+d.p+'&s='+d.s+'&a='+d.a+'&f=1"><div class="q">'+d.t+'</div><div class="m">سورة '+SURAHS[d.s-1][0]+' · آية '+ar(d.a)+' · صفحة '+ar(d.p)+'</div></a>'}).join('')}
+var tm;$('q').oninput=function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){search(v)},250)};
+$('mic').onclick=function(){if($('mic').classList.contains('on')&&window.Native&&Native.stopVoice){Native.stopVoice();return}if(window.Native&&Native.startVoice){$('mic').classList.add('on');$('st').textContent='جاري الاستماع...';Native.startVoice()}else if(window.webkitSpeechRecognition||window.SpeechRecognition){var R=new(window.SpeechRecognition||window.webkitSpeechRecognition)();R.lang='ar-SA';R.onresult=function(e){window.onVoiceResult([e.results[0][0].transcript])};R.onerror=function(){window.onVoiceError('err')};$('mic').classList.add('on');R.start()}else $('st').textContent='البحث الصوتي غير متاح على هذا الجهاز، اكتب الآية'};
+var VOICE=false,MODE='';
+function NZ(s){return A(s).replace(/[^\u0621-\u064A]/g,'').replace(/ا/g,'')}
+var NZB=null;
+function fuzzy(raw){var q=NZ(raw);if(q.length<5)return[];if(q.length>60)q=q.slice(0,60);var m=q.length,qc=[];for(var i=0;i<m;i++)qc.push(q.charCodeAt(i));
+ if(!NZB){NZB=DB.map(function(d){var t=NZ(d.t),a=new Uint16Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a})}
+ var mx=0;NZB.forEach(function(a){if(a.length>mx)mx=a.length});mx=mx*2;var P=new Int16Array(mx+1),C=new Int16Array(mx+1),J=new Uint16Array(mx);
+ function sc(t,n){var p=P,c=C,j;for(j=0;j<=n;j++)p[j]=0;
+  for(var i=1;i<=m;i++){c[0]=i;var x=qc[i-1];for(j=1;j<=n;j++){var v=p[j-1]+(x===t[j-1]?0:1),u=p[j]+1,l=c[j-1]+1;if(u<v)v=u;if(l<v)v=l;c[j]=v}var tmp=p;p=c;c=tmp}
+  var mn=9999;for(j=0;j<=n;j++)if(p[j]<mn)mn=p[j];return 1-mn/m}
+ var out=[],S=[];
+ for(var k=0;k<DB.length;k++){var t=NZB[k];S.push(t.length?sc(t,t.length):0)}
+ for(var k=0;k<DB.length;k++){var t=NZB[k],n=t.length;if(n===0)continue;var d2=null,best=S[k];
+  if(k+1<DB.length&&DB[k+1].s===DB[k].s&&m>n*0.6){var t2=NZB[k+1],n2=t2.length,i2;for(i2=0;i2<n;i2++)J[i2]=t[i2];for(i2=0;i2<n2;i2++)J[n+i2]=t2[i2];var s2=sc(J,n+n2);if(s2>Math.max(S[k],S[k+1])+0.03){d2=DB[k+1];best=s2}}
+  if(best>=0.7)out.push([best,DB[k],d2])}
+ out.sort(function(a,b){return b[0]-a[0]||(a[1].t.length+(a[2]?a[2].t.length:0))-(b[1].t.length+(b[2]?b[2].t.length:0))});return out.slice(0,12)}
+function showFz(raw,list){$('st').textContent='سمعتُ: «'+raw+'» وأقرب الآيات لها:';
+ $('res').innerHTML=list.map(function(x){var d=x[1];return '<a class="r" href="mushaf.html?p='+d.p+'&s='+d.s+'&a='+d.a+'&f=1"><div class="q">'+d.t+(x[2]?' '+x[2].t:'')+'</div><div class="m">سورة '+SURAHS[d.s-1][0]+' · آية '+ar(d.a)+(x[2]?'–'+ar(x[2].a):'')+' · صفحة '+ar(d.p)+' · تطابق '+ar(Math.round(x[0]*100))+'٪</div></a>'}).join('')}
+function voiceSearch(raw){search(raw);var q=A(raw.trim()).replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim();if(!q)return;
+ var exact=DB.some(function(d){return d.na.indexOf(q)>=0||d.nb.indexOf(q)>=0});if(exact)return;
+ var f=fuzzy(raw);if(f.length)showFz(raw,f)}
+window.onVoiceMode=function(m){MODE=m;if(m==='online')$('st').textContent='جاري الاستماع (عبر الإنترنت)...';else if(m==='whisper')$('st').textContent='جاري تجهيز التعرف بلا إنترنت...'};
+window.onVoiceState=function(s){$('mic').classList.toggle('on',s==='listening'||s==='preparing');if(s==='listening')$('st').textContent=MODE==='whisper'?'جاري الاستماع (بلا إنترنت)، تكلّم ثم اصمت لحظة...':'جاري الاستماع...';else if(s==='done'&&MODE==='whisper'){var t0=Date.now();clearInterval(window.__vt);$('st').textContent='جاري التحويل إلى نص...';window.__vt=setInterval(function(){$('st').textContent='جاري التحويل إلى نص... '+ar(Math.round((Date.now()-t0)/1000))+' ث (قد يستغرق حتى ٢٠ ثانية)'},1000)}else if(s!=='done')clearInterval(window.__vt)};
+window.onVoiceResult=function(a){clearInterval(window.__vt);$('mic').classList.remove('on');if(a&&a.length){$('q').value=a[0];voiceSearch(a[0])}};
+function vmsg(e){if(e==='6')return 'لم أسمع شيئًا، تكلّم بعد الضغط مباشرة';if(e==='7')return 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';if(e==='perm')return 'اسمح بإذن الميكروفون ثم اضغط من جديد';if(e==='na')return 'خدمة التعرف الصوتي غير متاحة على هذا الجهاز';if(e==='1'||e==='2'||e==='4')return 'لا يوجد اتصال بالإنترنت';return 'تعذر التعرف على الصوت (كود '+e+')'}
+setTimeout(function(){try{if(window.Native&&Native.offWarm)Native.offWarm()}catch(e){}},1500);
+window.onVoiceError=function(e){clearInterval(window.__vt);$('mic').classList.remove('on');$('st').innerHTML=vmsg(e)+' · <a href="settings.html#voice" style="color:var(--gold)">إعدادات الصوت</a>'};
+function vmsg(e){if(e==='6')return 'لم أسمع شيئًا، تكلّم بعد الضغط مباشرة';if(e==='7')return 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';if(e==='perm')return 'اسمح بإذن الميكروفون ثم اضغط من جديد';if(e==='na')return 'خدمة التعرف الصوتي غير متاحة على هذا الجهاز، افتح إعدادات الصوت أو اضغط تشخيص الصوت';return 'تعذر التعرف على الصوت (كود '+e+')، تأكد من الاتصال بالإنترنت وخدمة Google'}
+if(qs('q')){$('q').value=qs('q');search(qs('q'))}
+mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إمساكية رمضان</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.hd{border-radius:22px;padding:18px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 12% 0,rgba(227,199,119,.35),transparent 45%),linear-gradient(145deg,var(--primary2),var(--primary));box-shadow:var(--shadow)}.hd h2{margin:0 0 4px;color:#fff8de;font-size:20px}.hd p{margin:0;font-size:13px;opacity:.9;line-height:1.8}
+.hd .tn{display:flex;gap:12px;margin-top:12px}.hd .tn div{flex:1;background:rgba(255,255,255,.13);border-radius:14px;padding:10px;text-align:center}.hd .tn b{display:block;font-size:20px;color:#f6df9c;font-variant-numeric:tabular-nums}.hd .tn small{font-size:12px;opacity:.85}
+.tb{width:100%;border-collapse:collapse;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}.tb th{position:sticky;top:60px;background:var(--bg2);color:var(--primary);padding:8px 2px;font-size:11px}.tb td{padding:9px 2px;border-bottom:1px solid var(--line)}.tb tr.td td{background:rgba(180,138,60,.2);font-weight:700}.tb td:first-child{font-weight:700;color:var(--primary)}.tb td small{display:block;color:var(--muted);font-weight:400;font-size:10px}.tb .f{color:#b0443a;font-weight:700}.tb .m{color:var(--primary);font-weight:700}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}.sw .d{font-size:12px;color:var(--muted)}
+.bt{display:block;width:100%;padding:13px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;background:linear-gradient(180deg,#f6df9c,#d5ad5a);color:#3a2b00;box-shadow:0 4px 0 #8a6a24;text-align:center;box-sizing:border-box}.bt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a24}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>إمساكية رمضان</h1></div><div class="wrap" id="main"></div>
+<script src="data/adhkar-data.js"></script><script src="js/adhan.umd.min.js"></script><script src="js/common.js"></script><script src="js/prayer.js"></script><script src="js/store.js"></script><script src="js/alarms.js"></script><script src="js/ramadan.js"></script><script src="js/contests.js"></script><script>
+function f(d){var h=d.getHours()%12||12,m=('0'+d.getMinutes()).slice(-2);return ar(h+':'+m)}
+function R(){
+ var now=new Date(),r=Ramadan.range(now),W=document.getElementById('main');
+ if(!r){W.innerHTML='<div class="card">تعذر حساب التاريخ الهجري على هذا الجهاز</div>';return}
+ var inR=Ramadan.is(now),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),left=Math.round((r.start-today)/864e5);
+ var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ var h='<div class="hd"><h2>رمضان '+ar(r.year)+' هـ</h2><p>'+(inR?'اليوم '+ar(Math.round((today-r.start)/864e5)+1)+' من '+ar(r.days)+'':'يبدأ بعد '+ar(left)+' يومًا، '+ar(r.start.getDate())+' '+MN[r.start.getMonth()]+' '+ar(r.start.getFullYear()))+'</p>';
+ var tm=computeTimes(inR?now:r.start);
+ h+='<div class="tn"><div><small>السحور ينتهي</small><b>'+f(new Date(tm.fajr.getTime()-10*60000))+'</b></div><div><small>الإفطار</small><b>'+f(tm.maghrib)+'</b></div></div></div>';
+ h+='<div class="card"><h2 style="margin:0 0 4px">تنبيهات رمضان</h2><div class="sw"><div>تنبيه السحور بتسجيل مسجّل<div class="d">قبل الفجر بـ '+ar(Settings.get('ramSuhoorMin')||45)+' دقيقة</div></div><label class="switch"><input type="checkbox" id="sOn"'+(Settings.get('ramSuhoor')?' checked':'')+'><span></span></label></div><div class="sw"><div>المدة قبل الفجر</div><select id="sMin" style="width:120px">'+[20,30,45,60,90].map(function(x){return '<option value="'+x+'"'+((Settings.get('ramSuhoorMin')||45)===x?' selected':'')+'>'+ar(x)+' دقيقة</option>'}).join('')+'</select></div></div>';
+ h+='<div class="card" style="padding:8px 6px"><table class="tb"><tr><th>اليوم</th><th>الإمساك</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr>';
+ for(var i=0;i<r.days;i++){var d=new Date(r.start.getFullYear(),r.start.getMonth(),r.start.getDate()+i),t=computeTimes(d);
+  h+='<tr'+(inR&&d.getTime()===today.getTime()?' class="td"':'')+'><td>'+ar(i+1)+'<small>'+DN[d.getDay()]+' '+ar(d.getDate())+'/'+ar(d.getMonth()+1)+'</small></td><td class="f">'+f(new Date(t.fajr.getTime()-10*60000))+'</td><td>'+f(t.fajr)+'</td><td>'+f(t.dhuhr)+'</td><td>'+f(t.asr)+'</td><td class="m">'+f(t.maghrib)+'</td><td>'+f(t.isha)+'</td></tr>'}
+ h+='</table></div><button class="bt" id="shIm" style="margin-bottom:14px">مشاركة الإمساكية كصورة</button><div class="card" style="font-size:12px;color:var(--muted);line-height:1.9">الإمساك قبل الفجر بعشر دقائق احتياطًا. الأوقات محسوبة حسب مدينتك وطريقة الحساب في الإعدادات. بداية الشهر محسوبة بتقويم أم القرى وقد تختلف بيوم عن رؤية بلدك، وتقدر تعدلها من صفحة الصيام. الجدول يتجدد تلقائيًا كل عام.</div>';
+ W.innerHTML=h;
+ document.getElementById('sOn').onchange=function(){Settings.set('ramSuhoor',this.checked);Alarms.sync(true);if(this.checked&&window.Native&&Native.toast)Native.toast('سيُنطق تنبيه السحور في رمضان')};
+ document.getElementById('sMin').onchange=function(){Settings.set('ramSuhoorMin',+this.value);Alarms.sync(true);R()};
+ document.getElementById('shIm').onclick=function(){var b=this;b.textContent='جاري تجهيز الصورة...';
+  var heads=['اليوم','الإمساك','الفجر','الظهر','العصر','المغرب','العشاء'],rows=[],hl=-1;
+  for(var i=0;i<r.days;i++){var d=new Date(r.start.getFullYear(),r.start.getMonth(),r.start.getDate()+i),t=computeTimes(d);
+   if(inR&&d.getTime()===today.getTime())hl=i;
+   rows.push([ar(i+1),f(new Date(t.fajr.getTime()-10*60000)),f(t.fajr),f(t.dhuhr),f(t.asr),f(t.maghrib),f(t.isha)])}
+  var city='';try{city=CITIES[Settings.get('city')][0]}catch(e){}
+  Contests.tableImage({title:'إمساكية رمضان '+ar(r.year)+' هـ',sub:city?'بتوقيت '+city:'',heads:heads,rows:rows,hl:hl},function(cv){Contests.share(cv,'imsakiya_ramadan.png');b.textContent='مشاركة الإمساكية كصورة'})}
+}
+R();mountNav('more');
+</script></body></html>

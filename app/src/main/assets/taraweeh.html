@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ختمة التراويح</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.hd{border-radius:22px;padding:18px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 12% 0,rgba(227,199,119,.35),transparent 45%),linear-gradient(145deg,var(--primary2),var(--primary));box-shadow:var(--shadow)}.hd small{opacity:.85;font-size:12px}.hd h2{margin:6px 0 8px;color:#fff8de;font-size:21px;line-height:1.6}.hd p{margin:0;font-size:13px;line-height:1.8;opacity:.92}
+.bt{display:block;width:100%;padding:15px;border:0;border-radius:16px;font:inherit;font-size:17px;font-weight:700;background:linear-gradient(180deg,#f6df9c,#d5ad5a);color:#3a2b00;box-shadow:0 4px 0 #8a6a24;text-align:center;text-decoration:none;box-sizing:border-box}
+.bt.s{background:var(--bg2);color:var(--primary);box-shadow:0 3px 0 var(--line);border:1px solid var(--line);font-size:14px;padding:11px;margin-top:10px;font-weight:600}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--gold2);border-radius:6px}
+.rk{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}.rk:last-child{border:0}
+.rk .tx{flex:1;line-height:1.7}.rk .tx b{font-size:15px;color:var(--primary);font-weight:700}.rk .tx small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+details.cfg{margin-top:14px}details.cfg summary{list-style:none;cursor:pointer;padding:13px 4px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}details.cfg summary::-webkit-details-marker{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:8px 14px;font-family:inherit;color:var(--ink);font-size:13px}.chips button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}.row.td{background:rgba(180,138,60,.15);border-radius:10px;padding:9px 8px}.row small{color:var(--muted)}.row .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;flex:none}.row .ck.on{background:var(--primary);border-color:var(--primary)}
+</style></head><body>
+<div class="topbar"><a class="iconbtn" href="more.html">›</a><h1>ختمة التراويح</h1></div><div class="wrap" id="main"></div>
+<script src="js/adhan.umd.min.js"></script><script src="data/qidx.js"></script><script src="js/common.js"></script><script src="js/prayer.js"></script><script src="js/store.js"></script><script src="js/ramadan.js"></script><script src="js/taraweeh.js"></script><script>
+function st(){return Store.raw('taraweeh',{})}
+function sv(o){Store.save('taraweeh',o)}
+function R0(){
+ var now=new Date(),r=Ramadan.range(now),o=st(),W=document.getElementById('main');
+ var nights=o.nights||r.days,rak=o.rak||20,key='y'+r.year,dn=o[key]||[];
+ var tn=(Ramadan.is(now)||Ramadan.night(now)===1)?Ramadan.night(now):0;
+ var h='';
+ if(tn>=1&&tn<=nights){
+  var bl=TW.blocks(tn,nights,rak),f=bl[0]?bl[0].from:null,t2=bl.length?bl[bl.length-1].to:null;
+  var head=(f&&t2)?(TW.nm(f.s)+' '+ar(f.a)+' <span style="opacity:.6">إلى</span> '+TW.nm(t2.s)+' '+ar(t2.a)):'';
+  h+='<div class="hd"><small>ليلة '+ar(tn)+' من '+ar(nights)+'</small><h2>'+head+'</h2><p>ورد الليلة موزّع على '+ar(rak)+(rak<=10?' ركعات':' ركعة')+'. افتح القراءة واقرأ ركعة ركعة.</p><div class="bar"><i style="width:'+Math.round(dn.length/nights*100)+'%"></i></div><small>أتممت '+ar(dn.length)+' من '+ar(nights)+' ليلة</small></div>';
+  h+='<a class="bt" href="taraweeh-read.html">ابدأ قراءة ورد الليلة</a><button class="bt s" id="tdn">'+(dn.indexOf(tn)>=0?'تم، تقبل الله (اضغط للتراجع)':'أتممت ورد الليلة')+'</button>';
+  h+='<div class="card"><h2 style="margin:0 0 4px">الركعات</h2>';
+  for(var i=0;i<bl.length;i++){h+='<div class="rk"><div class="tx"><b>الركعة '+TW.ord(bl[i].n)+'</b><small>'+TW.label(bl[i])+'</small></div></div>'}
+  h+='</div>';
+ } else {
+  h+='<div class="hd"><small>'+(Ramadan.is(now)?'':'رمضان لم يبدأ بعد')+'</small><h2>خطة ختمة القرآن في التراويح</h2><p>اختر عدد الليالي وعدد الركعات، وسيوزع التطبيق القرآن على الليالي، ويظهر ورد كل ليلة مقسّمًا على الركعات.</p></div>';
+ }
+ h+='<div class="card"><h2 style="margin:0 0 8px">الإعدادات</h2><div style="font-size:13px;color:var(--muted);margin-bottom:6px">عدد ليالي الختمة</div><div class="chips" id="nn">'+[10,15,20,25,29,30].map(function(x){return '<button data-n="'+x+'" class="'+(nights===x?'on':'')+'">'+ar(x)+'</button>'}).join('')+'</div><div style="font-size:13px;color:var(--muted);margin:12px 0 6px">عدد ركعات التراويح</div><div class="chips" id="rk">'+[8,10,20,36].map(function(x){return '<button data-r="'+x+'" class="'+(rak===x?'on':'')+'">'+ar(x)+'</button>'}).join('')+'</div></div>';
+ h+='<div class="card"><h2 style="margin:0 0 6px">جدول الختمة</h2><button class="bt s" id="shIm" style="margin:0 0 10px">مشاركة الخطة كصورة</button>';
+ for(var k=1;k<=nights;k++){var q=TW.rng(k,nights),pg=q[1]-q[0]+1,done=dn.indexOf(k)>=0;h+='<div class="row'+(k===tn?' td':'')+'"><div>ليلة '+ar(k)+'<br><small>صفحة '+ar(q[0])+' - '+ar(q[1])+' • الجزء '+ar(TW.juz(q[0]))+(TW.juz(q[1])!==TW.juz(q[0])?' - '+ar(TW.juz(q[1])):'')+' • '+ar(pg)+' صفحة</small></div><a href="taraweeh-read.html?n='+k+'" style="color:var(--primary);font-size:13px;text-decoration:none">قراءة</a><div class="ck'+(done?' on':'')+'" data-k="'+k+'">'+(done?'✓':'')+'</div></div>'}
+ h+='</div><div class="card" style="font-size:12px;color:var(--muted);line-height:1.9">القرآن ٦٠٤ صفحات في مصحف المدينة، توزّع بالتساوي على الليالي، ثم يقسم ورد كل ليلة على الركعات عند نهايات الآيات. أول ليلة هي ليلة أول يوم من رمضان بعد المغرب، وتتحدث الخطة تلقائيًا كل عام.</div>';
+ W.innerHTML=h;
+ var b=document.getElementById('tdn');if(b)b.onclick=function(){var i=dn.indexOf(tn);if(i>=0)dn.splice(i,1);else dn.push(tn);o[key]=dn;sv(o);R()};
+ [].forEach.call(document.querySelectorAll('[data-n]'),function(e){e.onclick=function(){o.nights=+e.dataset.n;sv(o);R()}});
+ [].forEach.call(document.querySelectorAll('[data-r]'),function(e){e.onclick=function(){o.rak=+e.dataset.r;sv(o);R()}});
+ [].forEach.call(document.querySelectorAll('[data-k]'),function(e){e.onclick=function(){var k=+e.dataset.k,i=dn.indexOf(k);if(i>=0)dn.splice(i,1);else dn.push(k);o[key]=dn;sv(o);R()}});
+ document.getElementById('shIm').onclick=function(){
+  var b=this,go=function(){
+   b.textContent='جاري تجهيز الصورة...';
+   var rows=[],hl=(tn>=1&&tn<=nights)?tn-1:-1;
+   for(var k=1;k<=nights;k++){var q=TW.rng(k,nights);rows.push([ar(k),ar(q[0])+' - '+ar(q[1]),TW.juz(q[1])!==TW.juz(q[0])?ar(TW.juz(q[0]))+' - '+ar(TW.juz(q[1])):ar(TW.juz(q[0])),dn.indexOf(k)>=0?'✓':''])}
+   Contests.tableImage({title:'ختمة التراويح  •  رمضان '+ar(r.year)+' هـ',sub:'خطة '+ar(nights)+' ليلة  •  '+ar(rak)+' ركعة',heads:['الليلة','الصفحات','الجزء','تم'],rows:rows,hl:hl},function(cv){Contests.share(cv,'khatma_taraweeh.png');b.textContent='مشاركة الخطة كصورة'})};
+  if(window.Contests)go();else{var sc=document.createElement('script');sc.src='js/contests.js';sc.onload=go;sc.onerror=function(){b.textContent='مشاركة الخطة كصورة'};document.head.appendChild(sc)}}
+}
+function errBox(msg,detail){
+ var W=document.getElementById('main');
+ W.innerHTML='<div class="card" style="border:1px solid #d9a3a0"><h2 style="margin:0 0 8px;color:#a33;font-size:17px">تعذر عرض ختمة التراويح</h2><p style="font-size:13.5px;line-height:1.9;margin:0 0 8px">'+msg+'</p>'+(detail?'<p style="font-size:11.5px;color:var(--muted);line-height:1.7;word-break:break-word;margin:0">'+detail+'</p>':'')+'</div>';
+}
+function R(){
+ if(!window.TW||!TW.blocks||!TW.ready){errBox('ملف assets/js/taraweeh.js غير موجود أو نسخة قديمة. انسخ مجلد files كاملًا من ملف الـzip ثم أعد بناء المشروع.');return}
+ if(!TW.ready()){TW.loadFull(function(ok){if(ok)R();else errBox('ملفات بيانات المصحف غير موجودة: assets/data/qidx.js ومجلد assets/data/qc (٣٠ ملفًا)، وملف assets/data/quran.js غير موجود أيضًا.')});return}
+ try{R0()}catch(e){errBox('حدث خطأ أثناء تجهيز الخطة. انسخ ملفات الـzip كاملة ثم أعد البناء.',String(e&&e.message||e))}
+}
+R();mountNav('more');
+</script></body></html>

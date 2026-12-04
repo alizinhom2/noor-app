@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>المسابقات والتحديات</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.ch{border-radius:22px;padding:18px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 12% 0,rgba(227,199,119,.35),transparent 45%),linear-gradient(145deg,var(--primary2),var(--primary));box-shadow:var(--shadow)}
+.ch small{opacity:.8;font-size:12px}.ch h2{color:#fff8de;margin:4px 0 6px;font-size:20px}.ch p{margin:0 0 12px;font-size:14px;line-height:1.8;opacity:.95}
+.dys{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.dys b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);cursor:pointer}
+.dys b.on{background:var(--gold2);color:#4a3600;border-color:var(--gold2)}.dys b.td{outline:2px solid #fff;outline-offset:2px}.dys b.fu{opacity:.4;cursor:default}
+.bt{display:block;width:100%;padding:13px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;background:linear-gradient(180deg,#f6df9c,#d5ad5a);color:#3a2b00;box-shadow:0 4px 0 #8a6a24;text-decoration:none;text-align:center;box-sizing:border-box}
+.bt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a24}
+.bt.s{background:var(--bg2);color:var(--primary);box-shadow:0 3px 0 var(--line);border:1px solid var(--line);font-size:14px;padding:10px}
+.lv{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:6px 0 10px}.lv b{color:var(--gold2)}
+.du{font-size:13px;line-height:1.9;border-top:1px dashed rgba(255,255,255,.3);margin-top:12px;padding-top:10px;color:#f0d58f}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.hr:last-child{border:0}.hr div{font-size:14px}.hr small{color:var(--muted)}
+.stk{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--primary)}
+#pv{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+#pv canvas{max-width:92vw;max-height:70vh;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)}#pv .r{display:flex;gap:10px;width:92vw;max-width:400px}#pv .r button{flex:1}
+.hero2{border-radius:24px;padding:18px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 88% 0,rgba(240,213,143,.45),transparent 45%),linear-gradient(150deg,var(--primary2),var(--primary));box-shadow:var(--shadow)}
+.hero2 small{opacity:.85;font-size:12px}.hero2 h2{margin:6px 0 4px;font-size:24px;color:#fff8de}.hero2 p{margin:0 0 12px;font-size:13px;line-height:1.8;opacity:.92}
+.hero2 .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}.hero2 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),#fff);border-radius:6px;float:right}
+.hero2 .met{display:flex;justify-content:space-between;font-size:12px;margin-top:8px;opacity:.95}
+.hero2 .rst{margin-top:12px;background:rgba(255,255,255,.12);border:1px solid rgba(240,213,143,.6);color:#fff8de;border-radius:12px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700}
+</style></head><body>
+<div class="topbar"><h1>المسابقات والتحديات</h1></div><div class="wrap" id="main"></div>
+<div id="pv"><canvas id="pc"></canvas><div class="r"><button class="bt" id="pvS">مشاركة الصورة</button><button class="bt s" id="pvC">إغلاق</button></div></div>
+<script src="data/quran.js"></script><script src="js/common.js"></script><script src="js/store.js"></script><script src="js/quizdata.js"></script><script src="js/contests.js"></script><script src="js/quizgen.js"></script><script>
+var Q=Contests,cvs=null;
+function fullDone(c){var x=Q.rec(c),n=Object.keys(x.rounds||{}).length,rr=c.rounds||(x.meta&&x.meta.rounds)||c.days;return n>0&&n>=rr}
+function card(c){
+ var st=Q.stats(c),rr=c.rounds||c.days,over=Q.mid(new Date())>c.end,today=Math.max(0,Math.min(c.dayIdx,rr-1)),h='';
+ h+='<div class="ch"><small>'+(c.dev?'مسابقة من المطور':'مسابقة هذا الأسبوع')+'  •  '+(over?'انتهت':'جولة '+Q.arn(today+1)+' من '+Q.arn(rr))+'  •  '+(over?'':'حتى ')+Q.adate(c.end)+'</small><h2>'+c.title+'</h2><p>'+(c.desc||'')+'</p>';
+ h+='<div class="dys">';
+ for(var i=0;i<rr;i++){var done=Q.isRoundDone(c,i),td=!over&&i===today,open=!over&&i<=today;
+  h+='<b data-c="'+c.key+'" data-r="'+i+'" class="'+(done?'on ':'')+(td?'td ':'')+(!open?'fu':'')+'">'+Q.arn(i+1)+'</b>'}
+ h+='</div>';
+ if(!over){var tdone=Q.isRoundDone(c,today);
+  h+='<a class="bt" href="quiz.html?c='+encodeURIComponent(c.key)+'&r='+today+'">'+(tdone?'أعد جولة اليوم':'ابدأ جولة اليوم  •  '+Q.arn(c.perDay)+' أسئلة')+'</a>'}
+ if(fullDone(c))h+='<button class="bt s" style="margin-top:10px" data-img="'+c.key+'">صورة التهنئة والمشاركة</button>';
+ else if(over)h+='<div style="font-size:12px;opacity:.85;text-align:center;margin-top:10px">انتهت المسابقة — صورة التهنئة تظهر فقط بعد إتمام كل الأيام</div>';
+ else h+='<div style="font-size:12px;opacity:.85;text-align:center;margin-top:10px">صورة التهنئة تظهر هنا بعد إتمام كل الأيام</div>';
+ h+='<div class="lv"><span>مستواك: <b>'+st.level+' '+st.stars+'</b></span><span>'+Q.arn(st.played)+' / '+Q.arn(rr)+' جولات  •  '+Q.arn(st.points)+' نقطة</span></div>';
+ h+='<div class="du">'+c.dua+'</div></div>';
+ return h}
+function syncLine(){
+ var i=Q.syncInfo();if(!i||!i.ts)return 'لم تُحدَّث المسابقات بعد';
+ if(i.state==='pending')return 'جارٍ تحديث المسابقات...';
+ var m=Q.ageMin(),a=m<=0?'الآن':(m===1?'قبل دقيقة':'قبل '+Q.arn(m)+' دقيقة');
+ if(i.ok===false)return 'آخر تحديث فشل'+(i.status?' (HTTP '+Q.arn(i.status)+')':'')+' — '+a;
+ return 'آخر تحديث '+a+'  •  '+Q.arn(i.nc||0)+' مسابقة و'+Q.arn(i.nch||0)+' تحديًا';
+}
+function R(){
+ var now=new Date(),h='',act=Q.active(now),top=act[0];
+ if(top){var st0=Q.stats(top),pc0=Math.round(st0.played/Math.max(1,top.rounds)*100);
+  h+='<div class="hero2"><small>مسابقة الأسبوع</small><h2>'+top.title+'</h2><p>'+top.desc+'</p><div class="bar"><i style="width:'+pc0+'%"></i></div><div class="met"><span>'+Q.arn(st0.played)+' من '+Q.arn(top.rounds)+' جولات</span><span>'+Q.arn(st0.points)+' نقطة</span></div><button class="rst" id="rst">ابدأ المسابقة من البداية</button></div>'}
+ act.forEach(function(c){h+=card(c)});
+ var dd=Q.dailyDone(now),sk=Q.dailyStreak(),tt=Q.dailyTotals();
+ h+='<div class="card"><h2>تحدي اليوم</h2>';
+ if(sk>0)h+='<div style="margin-bottom:10px"><span class="stk">🔥 '+Q.arn(sk)+' '+(sk===1?'يوم':sk===2?'يومان':sk<=10?'أيام':'يومًا')+' متتالية</span></div>';
+ h+='<p style="margin:0 0 12px;font-size:14px;line-height:1.8;color:var(--muted)">سؤال واحد كل يوم من القرآن والسيرة والفقه.'+(tt.played?' لعبت '+Q.arn(tt.played)+' يومًا وأصبت '+Q.arn(tt.correct)+' منها.':'')+'</p>';
+ h+='<a class="bt s" href="quiz.html?d=1">'+(dd?(dd.ok?'أصبت تحدي اليوم ✓ — العب للمراجعة':'حاولت اليوم — العب للمراجعة'):'العب تحدي اليوم')+'</a></div>';
+ var hs=Q.history(now);
+ if(hs.length){h+='<div class="card"><h2>مسابقاتك السابقة</h2>';hs.forEach(function(x){
+  var m=x.key.replace(/"/g,''),n=Object.keys(Q.rec(x).rounds||{}).length;
+  h+='<div class="hr"><div>'+x.title+'<br><small>'+Q.adate(x.end)+'  •  '+Q.arn(n)+'/'+Q.arn(x.rounds||x.days)+' جولات</small></div>';
+  if(fullDone(x))h+='<button class="bt s" style="width:auto;padding:8px 14px" data-img="'+m+'">صورة</button>';
+  h+='</div>'});h+='</div>'}
+ h+='<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="rft" style="font-size:12.5px;color:var(--muted)">'+syncLine()+'</span><button class="bt s" id="rfB" style="width:auto;padding:8px 14px;font-size:13px">تحديث</button></div></div>';
+ h+='<div class="card"><h2>الاسم على الصور</h2><div style="font-size:15px;margin-bottom:10px">'+(Q.getName()||'لم تكتب اسمك بعد')+'</div><button class="bt s" id="nm">تعديل الاسم</button></div>';
+ document.getElementById('main').innerHTML=h;
+ [].forEach.call(document.querySelectorAll('.dys b'),function(b){b.onclick=function(){if(b.classList.contains('fu'))return;location.href='quiz.html?c='+encodeURIComponent(b.dataset.c)+'&r='+b.dataset.r}});
+ [].forEach.call(document.querySelectorAll('[data-img]'),function(b){b.onclick=function(){var k=b.dataset.img,c=Q.find(k)||histFind(k);if(c)show(c)}});
+ document.getElementById('nm').onclick=function(){Q.askName(true)};
+ var rb2=document.getElementById('rfB');if(rb2)rb2.onclick=function(){rb2.textContent='جارٍ التحديث...';Q.checkNow(function(){R()})};
+ var rb=document.getElementById('rst');if(rb)rb.onclick=function(){if(!confirm('تبدأ مسابقة هذا الأسبوع من البداية؟ سيُمسح تقدمك الحالي.'))return;var a=JSON.parse(localStorage.getItem('noor.qz')||'{}');var t=Q.active(new Date())[0];if(t){delete a[t.key];localStorage.setItem('noor.qz',JSON.stringify(a))}R()}}
+function histFind(k){var hs=Q.history();for(var i=0;i<hs.length;i++)if(hs[i].key===k)return hs[i];return null}
+function show(c){Q.image(c,function(cv){cvs=cv;var p=document.getElementById('pc');p.width=cv.width;p.height=cv.height;p.getContext('2d').drawImage(cv,0,0);document.getElementById('pv').style.display='flex'})}
+document.getElementById('pvC').onclick=function(){document.getElementById('pv').style.display='none'};
+document.getElementById('pvS').onclick=function(){if(cvs)Q.share(cvs,'noor_congrats.png')};
+window.onNameSaved=R;
+Q.sync(function(){R()},true);R();mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

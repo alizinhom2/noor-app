@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>المسابقة</title><link rel="stylesheet" href="css/theme.css">
+<style>
+.qh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.tmr{height:7px;border-radius:6px;background:var(--bg2);overflow:hidden;margin-bottom:14px}.tmr i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:6px;transition:width .12s linear}
+.verse{font-size:19px;line-height:2.2;text-align:center;padding:16px 14px;margin-bottom:12px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.qtext{font-size:17px;font-weight:700;line-height:1.9;margin-bottom:14px;text-align:center}
+.op{display:block;width:100%;text-align:center;font:inherit;font-size:16px;line-height:1.9;padding:13px 14px;margin-bottom:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.op:active{transform:scale(.985)}
+.op.ok{background:#e5f6e9;border-color:#2e9e5b;color:#136c38;font-weight:700}
+.op.no{background:#fdeaea;border-color:#d24545;color:#a12222}
+.op.dm{opacity:.55}
+body.dark .op.ok{background:#0d2f1c;color:#7bd79f}
+body.dark .op.no{background:#331414;color:#ef9a9a}
+.ex{display:none;font-size:14px;line-height:2;border-radius:12px;padding:12px 14px;margin:4px 0 12px;background:var(--bg2);border:1px dashed var(--line)}
+.bt{display:block;width:100%;padding:13px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:700;background:linear-gradient(180deg,#f6df9c,#d5ad5a);color:#3a2b00;box-shadow:0 4px 0 #8a6a24}.bt:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a24}
+.bt.s{background:var(--bg2);color:var(--primary);box-shadow:0 3px 0 var(--line);border:1px solid var(--line);font-size:14px;padding:10px}
+.res{text-align:center;padding:26px 10px}.res .big{font-size:44px;margin-bottom:6px}.res h2{margin:6px 0 4px}.res p{color:var(--muted);font-size:14px;line-height:2}
+.res .pts{display:inline-block;margin:12px 0 18px;padding:8px 22px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:700}
+</style></head><body>
+<div class="topbar"><h1 id="tt">المسابقة</h1></div>
+<div class="wrap"><div class="card" id="box" style="margin-top:14px"></div></div>
+<script src="data/quran.js"></script><script src="js/common.js"></script><script src="js/store.js"></script><script src="js/quizdata.js"></script><script src="js/contests.js"></script><script src="js/quizgen.js"></script><script>
+var P=new URLSearchParams(location.search),key=P.get('c'),rIdx=+(P.get('r')||0),daily=P.get('d')==='1';
+var C=null,qs=null,ci=0,score=0,ok=0,t0=0,timer=null,TL=25,locked=false;
+function $(i){return document.getElementById(i)}
+function err(m){$('box').innerHTML='<div class="res"><div class="big">🌙</div><h2>'+m+'</h2><p><a href="contests.html" style="color:var(--primary)">العودة إلى المسابقات</a></p></div>'}
+function start(){
+ if(daily){qs=[QuizGen.daily(new Date())];$('tt').textContent='تحدي اليوم';if(!qs[0])return err('لا يوجد تحدٍ اليوم');}
+ else{C=Contests.find(key);if(!C)return err('هذه المسابقة غير متاحة الآن');
+  $('tt').textContent=C.title;
+  try{qs=QuizGen.round(C,rIdx)}catch(e){qs=null}
+  if(!qs||!qs.length)return err('تعذر تجهيز أسئلة هذه الجولة')}
+ ci=0;score=0;ok=0;ask()}
+function ask(){
+ locked=false;var x=qs[ci];
+ var h='<div class="qh"><span>'+(daily?'سؤال اليوم':'السؤال '+Contests.arn(ci+1)+' من '+Contests.arn(qs.length))+'</span><span id="pts">'+Contests.arn(score)+' نقطة</span></div>';
+ h+='<div class="tmr"><i id="tb" style="width:100%"></i></div>';
+ if(x.v)h+='<div class="verse">'+x.v+'</div>';
+ h+='<div class="qtext">'+x.q+'</div>';
+ x.o.forEach(function(o,i){h+='<button class="op" data-i="'+i+'">'+o+'</button>'});
+ h+='<div class="ex" id="ex"></div><div id="nx"></div>';
+ $('box').innerHTML=h;
+ [].forEach.call(document.querySelectorAll('.op'),function(b){b.onclick=function(){pick(+b.dataset.i)}});
+ t0=Date.now();
+ timer=setInterval(function(){var lf=TL-(Date.now()-t0)/1000;if(lf<=0){lf=0;clearInterval(timer);pick(-1)}
+  var tb=$('tb');if(tb){tb.style.width=(lf/TL*100)+'%';if(lf<6)tb.style.background='#d24545'}},120)}
+function pick(i){
+ if(locked)return;locked=true;clearInterval(timer);
+ var x=qs[ci],lf=Math.max(0,TL-(Date.now()-t0)/1000),good=i===x.a;
+ if(good){ok++;var p=10+Math.round(5*lf/TL);score+=p}
+ [].forEach.call(document.querySelectorAll('.op'),function(b){var bi=+b.dataset.i;
+  if(bi===x.a)b.classList.add('ok');else if(bi===i)b.classList.add('no');else b.classList.add('dm');b.disabled=true});
+ var ex=$('ex');
+ if(x.ex||!good){ex.style.display='block';ex.innerHTML=(good?'':'<b>الإجابة الصحيحة: '+x.o[x.a]+'</b><br>')+(x.ex||'')}
+ if(good)try{if(window.Native&&Native.vibrate)Native.vibrate(25)}catch(e){}
+ $('pts').textContent=Contests.arn(score)+' نقطة';
+ var last=ci===qs.length-1;
+ $('nx').innerHTML='<button class="bt" id="go">'+(last?'النتيجة':'السؤال التالي')+'</button>';
+ $('go').onclick=function(){if(last)finishQ();else{ci++;ask()}};
+ setTimeout(function(){var g=$('go');if(g&&!last)g.click()},2600)}
+function finishQ(){
+ if(daily){Contests.dailySave(new Date(),{ok:ok===1,pts:score});
+  $('box').innerHTML='<div class="res"><div class="big">'+(ok?'🏆':'🌙')+'</div><h2>'+(ok?'أحسنت! إجابة صحيحة':'إجابة غير صحيحة')+'</h2><p>'+(ok?'+'+Contests.arn(score)+' نقطة، واستمر يومًا بعد يوم':'حاول مرة أخرى في تحدي الغد')+'</p><a class="bt" href="contests.html" style="text-decoration:none">العودة</a></div>';return}
+ var prev=Contests.rec(C).rounds[rIdx],keep=!prev||score>=prev.p;
+ if(keep)Contests.saveRound(C,rIdx,{c:ok,t:qs.length,p:score,at:Date.now()});
+ var st=Contests.stats(C);
+ var h='<div class="res"><div class="big">'+(ok===qs.length?'🏆':ok>0?'🌟':'🌙')+'</div>';
+ h+='<h2>'+(ok===qs.length?'ما شاء الله، علامة كاملة!':ok>0?'أحسنت':'لا بأس، المحاولة تعلّم')+'</h2>';
+ h+='<p>أجبت عن '+Contests.arn(ok)+' من '+Contests.arn(qs.length)+' بشكل صحيح</p>';
+ h+='<div class="pts">'+Contests.arn(score)+' نقطة'+(prev&&prev.p>score?' (أفضل نتيجة سابقة '+Contests.arn(prev.p)+' محفوظة)':'')+'</div>';
+ h+='<p>مستواك في المسابقة: <b>'+st.level+' '+st.stars+'</b>  •  '+Contests.arn(st.points)+' نقطة إجمالًا</p>';
+ h+='<a class="bt" href="contests.html" style="text-decoration:none;margin-bottom:10px">العودة إلى المسابقة</a>';
+ if(prev)h+='';
+ $('box').innerHTML=h+'</div>'}
+start();mountNav('more');
+</script><script src="js/tour.js"></script></body></html>

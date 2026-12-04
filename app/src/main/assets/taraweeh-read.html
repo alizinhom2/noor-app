@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>قراءة التراويح</title><link rel="stylesheet" href="css/theme.css">
+<style>
+body{background:var(--bg)}
+.tb{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+.tb a.back{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);color:var(--primary);text-decoration:none;font-size:20px;flex:none}
+.tb .ttl{flex:1;font-size:14px;color:var(--muted);line-height:1.5}
+.tb .ttl b{display:block;font-size:15px;color:var(--ink)}
+.tb button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--primary);font-family:inherit;font-size:15px;font-weight:700;flex:none}
+.wrap2{max-width:720px;margin:0 auto;padding:0 16px 40px}
+.sep{display:flex;align-items:center;gap:12px;margin:26px 0 14px;color:var(--primary)}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.sep span{font-size:14px;font-weight:700;padding:5px 16px;border-radius:16px;background:rgba(180,138,60,.12);border:1px solid var(--line);white-space:nowrap}
+.banner{text-align:center;font-family:AmiriQuran,serif;font-size:1.15em;color:var(--primary);margin:18px 0 10px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cont{text-align:center;font-size:12.5px;color:var(--muted);margin:0 0 12px;letter-spacing:.3px}
+.bism{text-align:center;font-family:AmiriQuran,serif;color:var(--primary);opacity:.85;margin:6px 0 14px}
+.txt{font-family:AmiriQuran,serif;font-size:28px;line-height:2.15;text-align:justify;text-align-last:center;color:var(--ink)}
+.ay .end{color:var(--primary);font-size:.72em;padding:0 2px}
+.night{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
+.done{display:block;width:100%;margin:26px 0 0;padding:14px;border:0;border-radius:16px;font:inherit;font-size:16px;font-weight:700;background:var(--primary);color:#fff}
+</style></head><body>
+<div class="tb"><a class="back" href="taraweeh.html">›</a><div class="ttl"><b id="t1">ورد الليلة</b><span id="t2"></span></div><button id="fm">-</button><button id="fp">+</button></div>
+<div class="wrap2"><div class="txt" id="txt"></div></div>
+<script src="data/qidx.js"></script><script src="js/common.js"></script><script src="js/store.js"></script><script src="js/ramadan.js"></script><script src="js/taraweeh.js"></script><script>
+function qs(k){var m=location.search.match(new RegExp("[?&]"+k+"=([^&]*)"));return m?decodeURIComponent(m[1]):""}
+var o=Store.raw('taraweeh',{}),now=new Date(),r=Ramadan.range(now);
+var nights=o.nights||r.days,rak=o.rak||20,tn=parseInt(qs('n'))||((Ramadan.is(now)||Ramadan.night(now)===1)?Ramadan.night(now):1);
+if(tn>nights)tn=nights;
+var fs=Settings.get('twFont')||28;
+function fail(msg,detail){
+ var t=document.getElementById('txt');
+ t.style.fontFamily='inherit';t.style.fontSize='13.5px';t.style.textAlign='right';
+ t.innerHTML='<div style="line-height:1.9"><b style="color:#a33">تعذر تحميل نص الورد</b><br>'+msg+(detail?'<br><span style="font-size:11.5px;color:var(--muted);word-break:break-word">'+detail+'</span>':'')+'</div>';
+}
+function paint(){
+ if(!window.TW||!TW.fill||!TW.ready){fail('ملف assets/js/taraweeh.js غير موجود أو نسخة قديمة. انسخ مجلد files كاملًا من ملف الـzip ثم أعد بناء المشروع.');return}
+ if(!TW.ready()){TW.loadFull(function(ok){if(ok)paint();else fail('ملفات بيانات المصحف غير موجودة: assets/data/qidx.js ومجلد assets/data/qc (٣٠ ملفًا)، وملف assets/data/quran.js غير موجود أيضًا.')});return}
+ var bl;
+ try{bl=TW.blocks(tn,nights,rak)}catch(e){fail('حدث خطأ أثناء تجهيز الورد.',String(e&&e.message||e));return}
+ if(!bl||!bl.length){fail('لا توجد بيانات لهذه الليلة. تأكد من نسخ assets/data/qidx.js ومجلد assets/data/qc (٣٠ ملفًا) كاملًا.');return}
+ document.getElementById('t1').textContent='ليلة '+ar(tn)+' من '+ar(nights);
+ document.getElementById('t2').textContent=ar(rak)+' ركعات';
+ TW.fill(bl,function(){try{render(bl)}catch(e){fail('حدث خطأ أثناء عرض الورد.',String(e&&e.message||e))}});
+}
+function render(bl){
+ var h='';
+ var lastS=0;
+ for(var i=0;i<bl.length;i++){
+  var b=bl[i],f=b.ayahs[0];
+  h+='<div class="sep"><span>الركعة '+TW.ord(b.n)+'</span></div>';
+  if(f.a===1){h+='<div class="banner">سورة '+TW.name(f.s)+'</div>';if(f.s!==1&&f.s!==9)h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'}
+  else h+='<div class="cont">سورة '+TW.nm(f.s)+'</div>';
+  lastS=f.s;
+  for(var j=0;j<b.ayahs.length;j++){
+   var a=b.ayahs[j];
+   if(a.s!==lastS){h+='<div class="banner">سورة '+TW.name(a.s)+'</div>';if(a.a===1&&a.s!==1&&a.s!==9)h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';lastS=a.s}
+   h+='<span class="ay">'+a.t+' <span class="end">۝'+ar(a.a)+'</span></span> ';
+  }
+ }
+ h+='<button class="done" id="dn">أتممت ورد الليلة</button>';
+ var t=document.getElementById('txt');t.innerHTML=h;t.style.fontSize=fs+'px';
+ var d=document.getElementById('dn');
+ d.textContent=(function(){var k='y'+r.year,dn=o[k]||[];return dn.indexOf(tn)>=0?'تم، تقبل الله (اضغط للتراجع)':'أتممت ورد الليلة'})();
+ d.onclick=function(){var k='y'+r.year,dn=o[k]||[],i=dn.indexOf(tn);if(i>=0)dn.splice(i,1);else dn.push(tn);o[k]=dn;Store.save('taraweeh',o);paint()};
+}
+document.getElementById('fp').onclick=function(){fs=Math.min(40,fs+2);Settings.set('twFont',fs);document.getElementById('txt').style.fontSize=fs+'px'};
+document.getElementById('fm').onclick=function(){fs=Math.max(20,fs-2);Settings.set('twFont',fs);document.getElementById('txt').style.fontSize=fs+'px'};
+paint();
+</script></body></html>

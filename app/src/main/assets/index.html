@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Noor</title><link rel="stylesheet" href="css/theme.css">
+<style>
+@font-face{font-family:ChangaN;src:url(fonts/changa-800.woff2) format("woff2");font-weight:800;unicode-range:U+0600-06FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:ChangaN;src:url(fonts/changa-800-latin.woff2) format("woff2");font-weight:800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 38%,#0f6a50 0%,#0a4a3b 48%,#062b20 100%);user-select:none;direction:ltr}
+.st{position:absolute;width:3px;height:3px;border-radius:50%;background:#f0d58f;opacity:0;animation:tw 3.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.7;transform:scale(1.4)}}
+.stage{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);display:flex;flex-direction:column;align-items:center}
+.logo{width:280px;height:206px;transform:translateX(-120vw);animation:slide 2s cubic-bezier(.18,.85,.25,1) .3s forwards;filter:drop-shadow(0 0 16px rgba(240,213,143,.8))}
+@keyframes slide{0%{transform:translateX(-120vw) rotate(-3deg)}78%{transform:translateX(10px)}100%{transform:translateX(0)}}
+.glowpulse svg{animation:gp 3s ease-in-out 1.6s infinite}
+@keyframes gp{50%{filter:drop-shadow(0 0 28px rgba(255,236,170,.95))}}
+.w{margin-top:-4px;font-family:ChangaN,Tajawal,sans-serif;font-weight:800;font-size:92px;letter-spacing:3px;line-height:1.1;color:#fff8de;opacity:0;transform:scale(.6);filter:blur(12px);text-shadow:0 0 8px rgba(255,236,170,.95),0 0 22px rgba(240,213,143,.8),0 0 46px rgba(240,213,143,.55);animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) 2s forwards}
+@keyframes pop{to{opacity:1;transform:none;filter:blur(0)}}
+.tg{margin-top:8px;font-family:Tajawal,sans-serif;font-size:21px;font-weight:500;color:#f0d58f;opacity:0;letter-spacing:.3px;text-shadow:0 0 10px rgba(240,213,143,.9),0 0 24px rgba(240,213,143,.5);animation:tgi 1.2s ease 3.1s forwards,tgg 2.6s ease-in-out 4.4s infinite}
+@keyframes tgi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tgg{50%{text-shadow:0 0 16px rgba(255,236,170,1),0 0 36px rgba(240,213,143,.8)}}
+.cp{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-family:Tajawal,sans-serif;font-size:11px;color:rgba(255,255,255,.55);opacity:0;animation:tgi 1s ease 3.6s forwards;direction:ltr}
+</style></head>
+<body onclick="go()"><div id="stars"></div>
+<div class="stage"><div class="logo" id="lg"><svg viewBox="0 0 240 176" width="280" height="206" aria-hidden="true"><defs>
+<radialGradient id="sg1" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset=".5" stop-color="#f0d58f" stop-opacity=".3"/><stop offset="1" stop-color="#f0d58f" stop-opacity="0"/></radialGradient>
+<linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#e8c673"/><stop offset="1" stop-color="#b98d37"/></linearGradient>
+<linearGradient id="sg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c79b45"/><stop offset=".5" stop-color="#f6df9c"/><stop offset="1" stop-color="#c79b45"/></linearGradient>
+<g id="sm"><path d="M-7 150h14l-2-82h-10z" fill="url(#sg3)"/><rect x="-9" y="104" width="18" height="4" rx="1.5" fill="#d5ad5a"/><rect x="-9" y="68" width="18" height="5" rx="1.5" fill="#d5ad5a"/><path d="M-6.500 68h13c0-8-2-14-6.500-22c-4.500 8-6.500 14-6.500 22z" fill="url(#sg2)"/><path d="M0 46v-9" stroke="#d5ad5a" stroke-width="1.600"/><circle cx="0" cy="35" r="2.200" fill="#f6df9c"/><path d="M-2.500 126v-9a2.500 2.500 0 0 1 5 0v9z" fill="#0a4a3b" opacity=".85"/><path d="M-2.500 92v-9a2.500 2.500 0 0 1 5 0v9z" fill="#0a4a3b" opacity=".85"/><path d="M-9 108h18l-2 4h-14z" fill="#b98d37"/></g></defs>
+<ellipse cx="120" cy="96" rx="118" ry="80" fill="url(#sg1)"/>
+<g stroke="#8a6a24" stroke-width=".7" stroke-linejoin="round">
+<use href="#sm" x="26"/><use href="#sm" x="214"/>
+<path d="M50 150v-34a14 14 0 0 1 28 0v34z" fill="url(#sg2)"/><path d="M162 150v-34a14 14 0 0 1 28 0v34z" fill="url(#sg2)"/>
+<path d="M64 102v-8" stroke-width="1.400"/><path d="M176 102v-8" stroke-width="1.400"/><circle cx="64" cy="92" r="2" fill="#f6df9c"/><circle cx="176" cy="92" r="2" fill="#f6df9c"/>
+<rect x="84" y="108" width="72" height="42" fill="url(#sg3)"/>
+<path d="M120 28C92 42 80 66 80 108h80C160 66 148 42 120 28z" fill="url(#sg2)"/>
+<path d="M120 28C108 46 103 72 103 108M120 28C132 46 137 72 137 108M120 28C100 44 92 72 92 108M120 28C140 44 148 72 148 108" fill="none" stroke="#b98d37" stroke-width=".8"/>
+<rect x="76" y="106" width="88" height="7" rx="2" fill="#d5ad5a"/>
+<path d="M120 28v-12" stroke-width="1.600"/><path d="M120 6.500a7 7 0 1 0 5.500 11.200A5.600 5.600 0 1 1 120 6.500z" fill="#fff0b8" stroke-width=".6"/>
+<rect x="30" y="150" width="180" height="8" rx="2" fill="#d5ad5a"/><rect x="40" y="158" width="160" height="5" rx="2" fill="#b98d37"/>
+</g>
+<g fill="#0a4a3b" opacity=".88"><path d="M110 150v-22a10 10 0 0 1 20 0v22z"/><path d="M90 140v-14a5 5 0 0 1 10 0v14z"/><path d="M140 140v-14a5 5 0 0 1 10 0v14z"/><path d="M57 142v-14a5 5 0 0 1 10 0v14z"/><path d="M173 142v-14a5 5 0 0 1 10 0v14z"/><path d="M112 96v-9a8 8 0 0 1 16 0v9z" opacity=".7"/></g>
+<g fill="#f6df9c" opacity=".9"><path d="M96 118l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z" transform="translate(2 -4) scale(.8)"/><path d="M96 118l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z" transform="translate(70 -4) scale(.8)"/></g>
+</svg></div><div class="w">Noor</div><div class="tg">رفيقك إلى الجنة</div></div>
+<div class="cp">© Ali Zeinhom Ali 2026</div>
+<script>
+var st=document.getElementById("stars");for(var i=0;i<46;i++){var s=document.createElement("i");s.className="st";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*3.4)+"s";st.appendChild(s)}
+setTimeout(function(){document.getElementById("lg").classList.add("glowpulse")},2400);
+var gone=false;function go(){if(gone)return;gone=true;location.replace("home.html")}
+window.addEventListener("load",function(){setTimeout(go,6200)});
+</script></body></html>

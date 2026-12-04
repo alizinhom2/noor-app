@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إعدادات الصلوات</title>
+<link rel="stylesheet" href="css/theme.css"><style>.pc h2{display:flex;justify-content:space-between;align-items:center}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc input[type=number],.pc select{width:100%}.sub{font-size:12px;color:var(--muted);margin:10px 0 4px}</style></head><body>
+<div class="topbar"><a class="iconbtn" href="settings.html">›</a><h1>إعدادات كل صلاة</h1></div>
+<div class="wrap" id="root"></div>
+<script src="js/adhan.umd.min.js"></script><script src="js/common.js"></script><script src="js/audio.js"></script><script src="js/prayer.js"></script><script src="js/store.js"></script><script src="js/alarms.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var MODES=[['sound','صوت'],['vibrate','اهتزاز'],['silent','صامت']];
+function sw(f,t,d,on){return '<div class="row" style="margin-top:8px"><div>'+t+'<div class="d">'+d+'</div></div><label class="switch"><input type="checkbox" data-f="'+f+'"'+(on?' checked':'')+'><span></span></label></div>'}
+function card(pk){var k=pk[0],c=pcfg(k),fx=(Settings.get('fix')||{})[k]||0;
+ var mz='<option value="">الافتراضي</option>'+Object.keys(MUEZZINS).map(function(m){return '<option value="'+m+'"'+(c.muezzin===m?' selected':'')+'>'+MUEZZINS[m][0]+'</option>'}).join('');
+ var md=MODES.map(function(m){return '<option value="'+m[0]+'"'+(c.mode===m[0]?' selected':'')+'>'+m[1]+'</option>'}).join('');
+ return '<div class="card pc" data-k="'+k+'"><h2><span>'+pk[1]+'</span><label class="switch"><input type="checkbox" data-f="adhan"'+(c.adhan?' checked':'')+'><span></span></label></h2>'+
+ '<div class="sub">المؤذن</div><select data-f="muezzin">'+mz+'</select>'+
+ '<div class="sub">وضع التنبيه</div><select data-f="mode">'+md+'</select>'+
+ '<div class="sub">مستوى الصوت: <b data-v="vol">'+ar(c.vol)+'٪</b></div><input type="range" data-f="vol" min="10" max="100" step="5" value="'+c.vol+'" style="width:100%">'+
+ '<div class="g2"><div><div class="sub">قبل الأذان (دقيقة)</div><input type="number" data-f="pre" min="0" max="60" value="'+c.pre+'"></div><div><div class="sub">تعديل يدوي (دقيقة)</div><input type="number" data-f="fix" min="-30" max="30" value="'+fx+'"></div></div>'+
+ '<div class="sub">تسلسل الأذان بالصوت</div>'+
+ sw('ann','إعلان قبل الأذان','"أذان '+pk[1]+'" قبل الأذان مباشرة',c.ann)+sw('dua','الدعاء بعد الأذان','بعد انتهاء الأذان مباشرة',c.dua)+sw('iq','قد قامت الصلاة','بعد الأذان بمدة تحددها',c.iq)+
+ '<div class="sub">المدة بين الأذان وقد قامت الصلاة (دقيقة)</div><input type="number" data-f="iqGap" min="5" max="60" value="'+c.iqGap+'">'+
+ '<div class="row" style="margin-top:10px"><div>أذكار بعد الصلاة<div class="d">إشعار بعد ٢٥ دقيقة يفتح الأذكار</div></div><label class="switch"><input type="checkbox" data-f="post"'+(c.post?' checked':'')+'><span></span></label></div></div>'}
+$('root').innerHTML=PRAYER_KEYS.map(card).join('')+'<div class="card"><button class="btn" id="tst">تجربة الأذان بعد دقيقة</button></div>';
+var T=null;function later(){clearTimeout(T);T=setTimeout(function(){Alarms.sync()},600)}
+$('root').addEventListener('input',function(e){var el=e.target,f=el.dataset.f,box=el.closest('.pc');if(!f||!box)return;var k=box.dataset.k,v;
+ if(el.type==='checkbox')v=el.checked;else if(el.type==='number'||el.type==='range')v=parseInt(el.value)||0;else v=el.value;
+ if(f==='fix'){var x=Settings.get('fix')||{};x[k]=Math.max(-30,Math.min(30,v));Settings.set('fix',x)}
+ else{var all=Settings.get('pcfg')||{};all[k]=all[k]||{};all[k][f]=f==='pre'?Math.max(0,Math.min(60,v)):f==='iqGap'?Math.max(5,Math.min(60,v)):v;Settings.set('pcfg',all)}
+ if(f==='vol')box.querySelector('[data-v=vol]').textContent=ar(v)+'٪';later()});
+$('tst').onclick=function(){if(!window.Native||!Native.testIn){alert('تعمل داخل التطبيق فقط');return}var c=pcfg('fajr');Native.toast(String(Native.testIn(60,'adhan/'+(c.muezzin||Settings.get('muezzin'))+'.mp3',c.vol/100,c.mode)))};
+</script><script src="js/tour.js"></script></body></html>
